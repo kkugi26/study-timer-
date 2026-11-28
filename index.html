@@ -238,11 +238,7 @@
   }
   .sep::before{ top:31%; }
   .sep::after{ bottom:30%; }
-  .sep.dot::before{ display:none; }
-  .sep.dot::after{ bottom:25%; }
-  .digits .sep2d{ display:none; }
-  .digits.with-dot .sep2c{ display:none; }
-  .digits.with-dot .sep2d{ display:block; }
+  /* exactly HH:MM:SS — six digits, two colons, no sub-second slot */
 
   /* ---------- reset / switches ---------- */
   .btnrow{
@@ -488,17 +484,7 @@
           <path d="M0.5,8.5 L4,5 L7.5,8.5 L7.5,24.5 L4,28 L0.5,24.5 Z"/>
           <path d="M8.5,29.5 L31.5,29.5 L35,33 L31.5,36.5 L8.5,36.5 L5,33 Z"/>
         </svg>
-        <span class="sep sep2c"></span>
-        <span class="sep sep2d dot"></span>
-        <svg class="digit" viewBox="0 0 40 66" aria-hidden="true">
-          <path d="M8.25,1 L31.75,1 L35,4.25 L31.75,7.5 L8.25,7.5 L5,4.25 Z"/>
-          <path d="M33,8.5 L36.5,5 L40,8.5 L40,24.5 L36.5,28 L33,24.5 Z"/>
-          <path d="M33,41.5 L36.5,38 L40,41.5 L40,57.5 L36.5,61 L33,57.5 Z"/>
-          <path d="M8.25,58.5 L31.75,58.5 L35,61.75 L31.75,65 L8.25,65 L5,61.75 Z"/>
-          <path d="M0.5,41.5 L4,38 L7.5,41.5 L7.5,57.5 L4,61 L0.5,57.5 Z"/>
-          <path d="M0.5,8.5 L4,5 L7.5,8.5 L7.5,24.5 L4,28 L0.5,24.5 Z"/>
-          <path d="M8.5,29.5 L31.5,29.5 L35,33 L31.5,36.5 L8.5,36.5 L5,33 Z"/>
-        </svg>
+        <span class="sep sep2"></span>
         <svg class="digit" viewBox="0 0 40 66" aria-hidden="true">
           <path d="M8.25,1 L31.75,1 L35,4.25 L31.75,7.5 L8.25,7.5 L5,4.25 Z"/>
           <path d="M33,8.5 L36.5,5 L40,8.5 L40,24.5 L36.5,28 L33,24.5 Z"/>
@@ -652,7 +638,6 @@
   var noiseBuf = null;
   var toastTimer = 0;
   var lastDigits = '';
-  var lastDot = null;
   var lastTitle = '';
 
   function nowMs() {
@@ -880,7 +865,6 @@
 
   function renderDisplay() {
     var str = '000000';
-    var withDot = false;
 
     if (ui.mode === 'stopwatch') {
       var lapOff = swElapsed() <= 0 || locked;
@@ -894,26 +878,15 @@
       var s = total % 60;
       str = pad2(h) + pad2(m) + pad2(s);
     } else {
-      var ms = swElapsed();
-      var secs = Math.floor(ms / 1000);
+      /* stopwatch counts whole seconds: HH:MM:SS */
+      var secs = Math.floor(swElapsed() / 1000);
       var s2 = secs % 60;
       var m2 = Math.floor(secs / 60) % 60;
       var h2 = Math.floor(secs / 3600);
-      if (h2 > 0) {
-        str = pad2(Math.min(99, h2)) + pad2(m2) + pad2(s2);
-      } else {
-        str = pad2(m2) + pad2(s2) + pad2(Math.floor(ms / 10) % 100);
-        withDot = true;
-      }
+      str = pad2(Math.min(99, h2)) + pad2(m2) + pad2(s2);
     }
 
     paintDigits(str);
-    if (withDot !== lastDot) {
-      lastDot = withDot;
-      if (el.digits.classList.contains('with-dot') !== withDot) {
-        el.digits.classList.toggle('with-dot', withDot);
-      }
-    }
     renderTitle(str);
   }
 
@@ -1172,13 +1145,11 @@
   }
 
   function formatLap(ms) {
-    var totalCs = Math.floor(Math.max(0, ms) / 10);
-    var cs = totalCs % 100;
-    var secs = Math.floor(totalCs / 100);
+    var secs = Math.floor(Math.max(0, ms) / 1000);
     var s = secs % 60;
     var m = Math.floor(secs / 60) % 60;
     var h = Math.floor(secs / 3600);
-    return (h > 0 ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s) + '.' + pad2(cs);
+    return pad2(h) + ':' + pad2(m) + ':' + pad2(s);
   }
 
   function renderLaps() {
@@ -1266,7 +1237,6 @@
       sw.base = 0;
       sw.startedAt = 0;
       sw.laps = [];
-      lastDot = null;
       lastDigits = '';
       renderLaps();
       renderDisplay();
@@ -1286,7 +1256,6 @@
     }
     disarmReset();
     lastDigits = '';
-    lastDot = null;
     renderDisplay();
     setBlink(ui.mode === 'timer' && timer.done);
     syncKeys();
