@@ -573,6 +573,13 @@
   }
   .opt.is-on .opt-sub{ color:var(--ink); opacity:.72; }
 
+  .introw{
+    display:flex;
+    gap:7px;
+    margin-top:9px;
+  }
+  .introw .chip{ flex:1 1 0; padding:0 4px; }
+
   .fontgrid{
     display:grid;
     grid-template-columns:1fr 1fr;
@@ -899,10 +906,17 @@
         <button type="button" class="opt" id="optAuto" data-qmode="auto30" aria-pressed="false">
           <span class="dot" aria-hidden="true"></span>
           <span>
-            <span class="opt-main">30분마다 자동 변경</span>
-            <span class="opt-sub">30분마다 저절로 바뀌고, 눌러도 바뀌어요</span>
+            <span class="opt-main">자동으로 바뀌기</span>
+            <span class="opt-sub" id="optAutoSub">30분마다 저절로 바뀌고, 눌러도 바뀌어요</span>
           </span>
         </button>
+        <div class="introw" id="intRow" role="group" aria-label="자동 변경 간격" hidden>
+          <button type="button" class="chip" data-qint="300000">5분</button>
+          <button type="button" class="chip" data-qint="600000">10분</button>
+          <button type="button" class="chip" data-qint="1200000">20분</button>
+          <button type="button" class="chip is-active" data-qint="1800000">30분</button>
+          <button type="button" class="chip" data-qint="3600000">1시간</button>
+        </div>
       </section>
       <section>
         <span class="sheet-label">글씨체</span>
@@ -939,6 +953,8 @@
   var STORE_KEY = 'study-timer-v2';
   var QUOTE_KEY = 'study-timer-quotes-v2';
   var FONT_KEY = 'study-timer-quote-font-v1';
+  var INTERVAL_KEY = 'study-timer-auto-interval-v1';
+  var AUTO_INTERVALS = [5 * 60000, 10 * 60000, 20 * 60000, 30 * 60000, 60 * 60000];
   var FONT_IDS = ['seoyun', 'jua', 'gaegu', 'dongle', 'gamja'];
   var FONT_NAMES = { seoyun: '이서윤체', jua: '주아체', gaegu: '개구체', dongle: '동글체', gamja: '감자꽃체' };
   var AUTO_SWITCH_MS = 30 * 60 * 1000;
@@ -1011,6 +1027,8 @@
     optManual: $('optManual'),
     optAuto: $('optAuto'),
     fontRow: $('fontRow'),
+    intRow: $('intRow'),
+    optAutoSub: $('optAutoSub'),
     quoteForm: $('quoteForm'),
     quoteInput: $('quoteInput'),
     quoteList: $('quoteList'),
@@ -1038,7 +1056,7 @@
   var toastTimer = 0;
   var lastDigits = '';
   var lastTitle = '';
-  var quote = { list: DEFAULT_QUOTES.slice(), idx: 0, mode: 'manual', lastSwitch: Date.now() };
+  var quote = { list: DEFAULT_QUOTES.slice(), idx: 0, mode: 'manual', autoMs: AUTO_SWITCH_MS, lastSwitch: Date.now() };
   var quoteFont = 'seoyun';
   var editingQuote = -1;
   var sheetOpen = false;
@@ -1189,13 +1207,31 @@
       saveQuotes();
       return;
     }
-    if (elapsed < AUTO_SWITCH_MS) return;
-    var steps = Math.floor(elapsed / AUTO_SWITCH_MS);
+    if (elapsed < quote.autoMs) return;
+    var steps = Math.floor(elapsed / quote.autoMs);
     quote.idx = (quote.idx + steps) % quote.list.length;
-    quote.lastSwitch += steps * AUTO_SWITCH_MS;
+    quote.lastSwitch += steps * quote.autoMs;
     saveQuotes();
     renderQuote(true);
     renderQuoteList();
+  }
+
+  function isAutoInterval(ms) {
+    for (var i = 0; i < AUTO_INTERVALS.length; i++) {
+      if (AUTO_INTERVALS[i] === ms) return true;
+    }
+    return false;
+  }
+
+  function loadAutoInterval() {
+    try {
+      var v = parseInt(window.localStorage.getItem(INTERVAL_KEY), 10);
+      if (isAutoInterval(v)) quote.autoMs = v;
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function intervalLabel(ms) {
+    return ms >= 3600000 ? '1시간' : Math.round(ms / 60000) + '분';
   }
 
   function renderModeOptions() {
@@ -1208,6 +1244,28 @@
       el.optAuto.classList.toggle('is-on', !manual);
       el.optAuto.setAttribute('aria-pressed', !manual ? 'true' : 'false');
     }
+    if (el.optAutoSub) {
+      setText(el.optAutoSub, intervalLabel(quote.autoMs) + '마다 저절로 바뀌고, 눌러도 바뀌어요');
+    }
+    if (el.intRow) {
+      el.intRow.hidden = manual;
+      var chips = el.intRow.querySelectorAll('[data-qint]');
+      for (var i = 0; i < chips.length; i++) {
+        var on = parseInt(chips[i].getAttribute('data-qint'), 10) === quote.autoMs;
+        chips[i].classList.toggle('is-active', on);
+        chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+  }
+
+  function setAutoInterval(ms) {
+    if (!isAutoInterval(ms) || ms === quote.autoMs) return;
+    quote.autoMs = ms;
+    try { window.localStorage.setItem(INTERVAL_KEY, String(quote.autoMs)); } catch (e) { /* ignore */ }
+    /* restart the count from now so the new interval applies right away */
+    if (quote.mode === 'auto30') quote.lastSwitch = Date.now();
+    renderModeOptions();
+    showToast(intervalLabel(quote.autoMs) + '마다 문구가 바뀔게', 1600);
   }
 
   function setQuoteMode(mode) {
@@ -1219,7 +1277,7 @@
     renderModeOptions();
     if (changed) {
       showToast(next === 'auto30'
-        ? '이제 30분마다 문구가 저절로 바뀌어'
+        ? intervalLabel(quote.autoMs) + '마다 문구가 저절로 바뀔게'
         : '이제 문구를 눌러야 바뀌어', 2000);
     }
   }
@@ -2088,6 +2146,12 @@
       if (btn) setQuoteFont(btn.getAttribute('data-qfont'));
     });
   }
+  if (el.intRow) {
+    el.intRow.addEventListener('click', function (ev) {
+      var chip = ev.target && ev.target.closest ? ev.target.closest('[data-qint]') : null;
+      if (chip) setAutoInterval(parseInt(chip.getAttribute('data-qint'), 10));
+    });
+  }
   el.quoteForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
     addQuote();
@@ -2167,9 +2231,11 @@
     loadStore();
     loadQuotes();
     loadQuoteFont();
+    loadAutoInterval();
     bindKeys();
     lastDigits = '';
     applyQuoteFont();
+    renderModeOptions();
     renderQuote(false);
     quoteTick();
     renderDisplay();
