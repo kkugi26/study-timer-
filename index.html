@@ -652,7 +652,7 @@
 
   <div class="quotebar">
     <button type="button" class="quote-btn" id="quoteBtn" aria-label="동기부여 문구">
-      <span class="quote-text" id="quoteText">지금 집중하는 이 시간이 내일을 바꾼다</span>
+      <span class="quote-text" id="quoteText">🫪눈 마주쳤으면 집중 안 한 거임</span>
     </button>
     <button type="button" class="gear-key" id="settingsBtn" aria-label="문구 설정 열기" title="문구 설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -857,13 +857,14 @@
   'use strict';
 
   var STORE_KEY = 'study-timer-v2';
-  var QUOTE_KEY = 'study-timer-quotes-v1';
+  var QUOTE_KEY = 'study-timer-quotes-v2';
   var AUTO_SWITCH_MS = 30 * 60 * 1000;
   var MAX_QUOTE_LEN = 60;
   var DEFAULT_QUOTES = [
-    '지금 집중하는 이 시간이 내일을 바꾼다',
-    '한 문제씩, 한 걸음씩 차분하게',
-    '오늘의 노력이 가장 든든한 무기'
+    '🫪눈 마주쳤으면 집중 안 한 거임',
+    '여기 보지마시고 공부나 하세요',
+    '시험 끝나고 놀자 당연히 만점으로',
+    '🫪왜 계속 나랑 눈 마주침??'
   ];
   var MIN_MS = 60000;
   var MAX_SET = 99 * 3600000 + 59 * MIN_MS + 59000;
