@@ -365,6 +365,249 @@
   #lapList li.best .lap-split{ color:#6C7A5C; }
   #lapList li.best .lap-num::after{ content:" ★"; color:#6C7A5C; }
 
+  /* ---------- quote bar ---------- */
+  .quotebar{
+    position:relative;
+    width:min(100%, 380px);
+    border:1.5px solid var(--hair-strong);
+    border-radius:14px;
+    background:transparent;
+  }
+  .quote-btn{
+    appearance:none;
+    display:block;
+    width:100%;
+    margin:0;
+    padding:10px 46px 11px;
+    border:0;
+    border-radius:14px;
+    background:none;
+    color:var(--text);
+    text-align:center;
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:transform .1s;
+  }
+  .quote-btn:active{ transform:translateY(1px); }
+  .quote-text{
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    font-size:13px;
+    font-weight:600;
+    line-height:1.5;
+    letter-spacing:-.01em;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .quote-text.is-in{ animation:quoteIn .26s ease; }
+  @keyframes quoteIn{
+    from{ opacity:.2; transform:translateY(2px); }
+    to{ opacity:1; transform:none; }
+  }
+  .gear-key{
+    position:absolute; right:6px; top:50%;
+    margin-top:-16px;
+    width:32px; height:32px;
+    display:flex; align-items:center; justify-content:center;
+    appearance:none;
+    padding:0;
+    border:1.5px solid var(--hair-strong);
+    border-radius:10px;
+    background:var(--bg);
+    color:var(--text-soft);
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:border-color .16s, color .16s, transform .1s;
+  }
+  .gear-key:active{ transform:translateY(1px); }
+  .gear-key svg{ width:15px; height:15px; display:block; }
+
+  /* ---------- settings sheet ---------- */
+  body.sheet-open{ overflow:hidden; }
+  .sheet-backdrop{
+    position:fixed; inset:0;
+    z-index:80;
+    display:flex; align-items:flex-end; justify-content:center;
+    background:rgba(38,33,28,.38);
+    opacity:0;
+    transition:opacity .2s ease;
+  }
+  .sheet-backdrop.open{ opacity:1; }
+  .sheet{
+    width:min(100%, 440px);
+    max-height:86vh;
+    max-height:86dvh;
+    display:flex; flex-direction:column;
+    background:var(--bg);
+    border:2px solid var(--text);
+    border-bottom:0;
+    border-radius:20px 20px 0 0;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    transform:translateY(16px);
+    transition:transform .22s ease;
+  }
+  .sheet-backdrop.open .sheet{ transform:translateY(0); }
+  .sheet-head{
+    flex:none;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+    padding:14px 16px 11px;
+    border-bottom:1.5px solid var(--hair);
+  }
+  .sheet-title{
+    font-size:14px; font-weight:800; letter-spacing:-.01em;
+  }
+  .sheet-close{
+    appearance:none;
+    width:32px; height:32px;
+    display:flex; align-items:center; justify-content:center;
+    padding:0;
+    border:1.5px solid var(--hair-strong);
+    border-radius:10px;
+    background:transparent;
+    color:var(--text);
+    font-size:14px; line-height:1;
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:transform .1s;
+  }
+  .sheet-close:active{ transform:translateY(1px); }
+  .sheet-body{
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:16px 16px 22px;
+    display:grid;
+    gap:20px;
+    align-content:start;
+  }
+  .sheet-label{
+    display:block;
+    margin-bottom:9px;
+    font-size:9.5px; font-weight:800; letter-spacing:.16em;
+    color:var(--text-soft);
+  }
+  .sheet-label .cnt{ letter-spacing:0; color:var(--text-faint); }
+  .opt{
+    appearance:none;
+    width:100%;
+    display:flex; align-items:flex-start; gap:11px;
+    padding:11px 13px;
+    border:1.5px solid var(--hair-strong);
+    border-radius:13px;
+    background:transparent;
+    color:var(--text);
+    text-align:left;
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:background .16s, border-color .16s, color .16s;
+  }
+  .opt + .opt{ margin-top:8px; }
+  .opt.is-on{
+    border-color:var(--ink);
+    background:var(--chip-active);
+    color:var(--ink);
+  }
+  .dot{
+    flex:none;
+    width:17px; height:17px;
+    margin-top:1px;
+    display:flex; align-items:center; justify-content:center;
+    border:1.5px solid currentColor;
+    border-radius:50%;
+  }
+  .dot::after{
+    content:"";
+    width:7px; height:7px;
+    border-radius:50%;
+    background:currentColor;
+    opacity:0;
+  }
+  .opt.is-on .dot::after{ opacity:1; }
+  .opt-main{ display:block; font-size:13px; font-weight:800; letter-spacing:-.01em; }
+  .opt-sub{
+    display:block;
+    margin-top:2px;
+    font-size:11px; font-weight:600; line-height:1.4;
+    color:var(--text-soft);
+  }
+  .opt.is-on .opt-sub{ color:var(--ink); opacity:.72; }
+
+  .qform{ display:flex; gap:8px; }
+  .qinput{
+    flex:1 1 auto;
+    min-width:0;
+    height:42px;
+    padding:0 12px;
+    border:1.5px solid var(--hair-strong);
+    border-radius:11px;
+    background:transparent;
+    color:var(--text);
+    font:inherit;
+    font-size:13.5px; font-weight:600;
+    letter-spacing:-.01em;
+  }
+  .qinput::placeholder{ color:var(--text-faint); font-weight:600; }
+  .qinput:focus{ outline:none; border-color:var(--text); }
+  .qadd{
+    flex:none;
+    height:42px;
+    padding:0 16px;
+    border:2px solid var(--ink);
+    border-radius:11px;
+    background:var(--sage);
+    color:var(--ink);
+    font-size:12.5px; font-weight:800; letter-spacing:.02em;
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:transform .1s;
+  }
+  .qadd:active{ transform:translateY(1px); }
+  .qlist{ list-style:none; margin:12px 0 0; padding:0; }
+  .qitem{
+    display:flex; align-items:center; gap:6px;
+    padding:9px 0;
+    border-bottom:1px solid var(--hair);
+  }
+  .qitem.is-current .qtext::before{
+    content:"";
+    display:inline-block;
+    width:5px; height:5px;
+    margin-right:7px;
+    border-radius:50%;
+    background:var(--sage-lip);
+    vertical-align:2px;
+  }
+  .qtext{
+    flex:1 1 auto;
+    min-width:0;
+    font-size:13px; font-weight:600; line-height:1.45;
+    letter-spacing:-.01em;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+  }
+  .qact{
+    flex:none;
+    appearance:none;
+    width:30px; height:30px;
+    display:flex; align-items:center; justify-content:center;
+    padding:0;
+    border:0;
+    border-radius:8px;
+    background:none;
+    color:var(--text-faint);
+    font-size:14px; line-height:1;
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  .qact:active{ background:var(--hair); }
+  .qact svg{ width:14px; height:14px; display:block; }
+  .qact.qtxt{ width:auto; padding:0 8px; font-size:12px; font-weight:800; }
+  .qedit{ display:flex; align-items:center; gap:6px; width:100%; }
+  .qedit .qinput{ height:38px; font-size:13px; }
+  .qempty{ padding:6px 0 2px; font-size:12px; font-weight:600; color:var(--text-faint); }
+
   /* ---------- toast ---------- */
   .toast{
     position:fixed;
@@ -381,11 +624,13 @@
     opacity:0;
     pointer-events:none;
     transition:opacity .22s ease, transform .22s ease;
-    z-index:60;
+    z-index:90;
   }
   .toast.show{ opacity:1; transform:translate(-50%, 0); }
 
   @media (max-width:360px){
+    .quote-btn{ padding:9px 42px 10px; }
+    .quote-text{ font-size:12.5px; }
     .timer{ padding:14px 13px 12px; border-radius:20px; }
     .start-key{ height:74px; }
     .start-label{ font-size:21px; }
@@ -404,6 +649,18 @@
 </head>
 <body>
 <div class="stage">
+
+  <div class="quotebar">
+    <button type="button" class="quote-btn" id="quoteBtn" aria-label="동기부여 문구">
+      <span class="quote-text" id="quoteText">지금 집중하는 이 시간이 내일을 바꾼다</span>
+    </button>
+    <button type="button" class="gear-key" id="settingsBtn" aria-label="문구 설정 열기" title="문구 설정">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.1"/>
+        <path d="M19.2 14.6a1.6 1.6 0 0 0 .32 1.77l.05.05a1.95 1.95 0 1 1-2.76 2.76l-.05-.05a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.47V21a1.95 1.95 0 1 1-3.9 0v-.08a1.6 1.6 0 0 0-1.04-1.47 1.6 1.6 0 0 0-1.77.32l-.05.05a1.95 1.95 0 1 1-2.76-2.76l.05-.05a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.97H3a1.95 1.95 0 1 1 0-3.9h.08A1.6 1.6 0 0 0 4.55 9.4a1.6 1.6 0 0 0-.32-1.77l-.05-.05a1.95 1.95 0 1 1 2.76-2.76l.05.05a1.6 1.6 0 0 0 1.77.32h.08A1.6 1.6 0 0 0 9.8 3.72V3a1.95 1.95 0 1 1 3.9 0v.08a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.77-.32l.05-.05a1.95 1.95 0 1 1 2.76 2.76l-.05.05a1.6 1.6 0 0 0-.32 1.77v.08a1.6 1.6 0 0 0 1.47.97H21a1.95 1.95 0 1 1 0 3.9h-.08a1.6 1.6 0 0 0-1.72.89Z"/>
+      </svg>
+    </button>
+  </div>
 
   <div class="modebar" role="tablist" aria-label="모드 선택">
     <button type="button" class="mode-tab is-active" id="tabTimer" role="tab" aria-selected="true" aria-controls="timer" data-mode="timer">타이머</button>
@@ -551,6 +808,44 @@
   </div>
 </div>
 
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <span class="sheet-title" id="sheetTitle">문구 설정</span>
+      <button type="button" class="sheet-close" id="sheetClose" aria-label="설정 닫기">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <section>
+        <span class="sheet-label">전환 방식</span>
+        <button type="button" class="opt" id="optManual" data-qmode="manual" aria-pressed="true">
+          <span class="dot" aria-hidden="true"></span>
+          <span>
+            <span class="opt-main">눌러야 바뀌기</span>
+            <span class="opt-sub">문구를 누를 때만 다음 문구로 넘어가요</span>
+          </span>
+        </button>
+        <button type="button" class="opt" id="optAuto" data-qmode="auto30" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span>
+            <span class="opt-main">30분마다 자동 변경</span>
+            <span class="opt-sub">30분마다 저절로 바뀌고, 눌러도 바뀌어요</span>
+          </span>
+        </button>
+      </section>
+      <section>
+        <span class="sheet-label">내 문구 목록 <span class="cnt" id="quoteCount"></span></span>
+        <form class="qform" id="quoteForm" autocomplete="off">
+          <input class="qinput" id="quoteInput" type="text" maxlength="60" placeholder="마음에 드는 문구를 적어 줘" aria-label="새 문구">
+          <button class="qadd" id="quoteAdd" type="submit">추가</button>
+        </form>
+        <ul class="qlist" id="quoteList"></ul>
+      </section>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript>
@@ -562,6 +857,14 @@
   'use strict';
 
   var STORE_KEY = 'study-timer-v2';
+  var QUOTE_KEY = 'study-timer-quotes-v1';
+  var AUTO_SWITCH_MS = 30 * 60 * 1000;
+  var MAX_QUOTE_LEN = 60;
+  var DEFAULT_QUOTES = [
+    '지금 집중하는 이 시간이 내일을 바꾼다',
+    '한 문제씩, 한 걸음씩 차분하게',
+    '오늘의 노력이 가장 든든한 무기'
+  ];
   var MIN_MS = 60000;
   var MAX_SET = 99 * 3600000 + 59 * MIN_MS + 59000;
   var DEFAULT_SET = 25 * MIN_MS;
@@ -615,7 +918,18 @@
     lapsTitle: $('lapsTitle'),
     lapList: $('lapList'),
     toast: $('toast'),
-    modeTabs: Array.prototype.slice.call(document.querySelectorAll('.mode-tab'))
+    modeTabs: Array.prototype.slice.call(document.querySelectorAll('.mode-tab')),
+    quoteBtn: $('quoteBtn'),
+    quoteText: $('quoteText'),
+    settingsBtn: $('settingsBtn'),
+    sheetBackdrop: $('sheetBackdrop'),
+    sheetClose: $('sheetClose'),
+    optManual: $('optManual'),
+    optAuto: $('optAuto'),
+    quoteForm: $('quoteForm'),
+    quoteInput: $('quoteInput'),
+    quoteList: $('quoteList'),
+    quoteCount: $('quoteCount')
   };
 
   var segRefs = Array.prototype.map.call(
@@ -639,6 +953,10 @@
   var toastTimer = 0;
   var lastDigits = '';
   var lastTitle = '';
+  var quote = { list: DEFAULT_QUOTES.slice(), idx: 0, mode: 'manual', lastSwitch: Date.now() };
+  var editingQuote = -1;
+  var sheetOpen = false;
+  var sheetHideTimer = 0;
 
   function nowMs() {
     return (window.performance && typeof window.performance.now === 'function')
@@ -695,6 +1013,332 @@
       renderToday(false);
     }
     store.date = key;
+  }
+
+  /* ---------------- quotes ---------------- */
+  function normalizeQuote(value) {
+    var s = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+    if (s.length > MAX_QUOTE_LEN) s = s.slice(0, MAX_QUOTE_LEN);
+    return s;
+  }
+
+  function loadQuotes() {
+    quote.list = DEFAULT_QUOTES.slice();
+    quote.idx = 0;
+    quote.mode = 'manual';
+    quote.lastSwitch = Date.now();
+    try {
+      var raw = window.localStorage.getItem(QUOTE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+
+      if (Object.prototype.toString.call(data.quotes) === '[object Array]') {
+        var list = [];
+        for (var i = 0; i < data.quotes.length; i++) {
+          var q = normalizeQuote(data.quotes[i]);
+          if (q) list.push(q);
+        }
+        if (list.length) quote.list = list;
+      }
+      if (typeof data.idx === 'number' && isFinite(data.idx)) {
+        var idx = Math.floor(Math.abs(data.idx));
+        quote.idx = idx % quote.list.length;
+      }
+      if (data.mode === 'auto30' || data.mode === 'manual') quote.mode = data.mode;
+      if (typeof data.lastSwitch === 'number' && isFinite(data.lastSwitch)) {
+        quote.lastSwitch = data.lastSwitch;
+      }
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function saveQuotes() {
+    try {
+      window.localStorage.setItem(QUOTE_KEY, JSON.stringify({
+        quotes: quote.list,
+        idx: quote.idx,
+        mode: quote.mode,
+        lastSwitch: quote.lastSwitch
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function currentQuote() {
+    if (!quote.list.length) return '';
+    if (quote.idx < 0 || quote.idx >= quote.list.length) quote.idx = 0;
+    return quote.list[quote.idx];
+  }
+
+  function renderQuote(animate) {
+    var text = currentQuote();
+    setText(el.quoteText, text);
+    if (el.quoteBtn) {
+      el.quoteBtn.setAttribute('aria-label', quote.list.length > 1
+        ? '동기부여 문구: ' + text + ' · 누르면 다음 문구'
+        : '동기부여 문구: ' + text);
+    }
+    if (animate && el.quoteText) {
+      el.quoteText.classList.remove('is-in');
+      void el.quoteText.offsetWidth;
+      el.quoteText.classList.add('is-in');
+    }
+  }
+
+  function stepQuote() {
+    if (quote.list.length < 2) return;
+    quote.idx = (quote.idx + 1) % quote.list.length;
+    quote.lastSwitch = Date.now();
+    saveQuotes();
+    renderQuote(true);
+    renderQuoteList();
+  }
+
+  /* in auto mode the 30-minute clock keeps running across reloads */
+  function quoteTick() {
+    if (quote.mode !== 'auto30' || quote.list.length < 2) return;
+    var now = Date.now();
+    var elapsed = now - quote.lastSwitch;
+    if (elapsed < 0) {
+      quote.lastSwitch = now;
+      saveQuotes();
+      return;
+    }
+    if (elapsed < AUTO_SWITCH_MS) return;
+    var steps = Math.floor(elapsed / AUTO_SWITCH_MS);
+    quote.idx = (quote.idx + steps) % quote.list.length;
+    quote.lastSwitch += steps * AUTO_SWITCH_MS;
+    saveQuotes();
+    renderQuote(true);
+    renderQuoteList();
+  }
+
+  function renderModeOptions() {
+    var manual = quote.mode !== 'auto30';
+    if (el.optManual) {
+      el.optManual.classList.toggle('is-on', manual);
+      el.optManual.setAttribute('aria-pressed', manual ? 'true' : 'false');
+    }
+    if (el.optAuto) {
+      el.optAuto.classList.toggle('is-on', !manual);
+      el.optAuto.setAttribute('aria-pressed', !manual ? 'true' : 'false');
+    }
+  }
+
+  function setQuoteMode(mode) {
+    var next = mode === 'auto30' ? 'auto30' : 'manual';
+    var changed = next !== quote.mode;
+    quote.mode = next;
+    quote.lastSwitch = Date.now();
+    saveQuotes();
+    renderModeOptions();
+    if (changed) {
+      showToast(next === 'auto30'
+        ? '이제 30분마다 문구가 저절로 바뀌어'
+        : '이제 문구를 눌러야 바뀌어', 2000);
+    }
+  }
+
+  function pencilIcon() {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M12 20h9');
+    var p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p2.setAttribute('d', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7.5 18.5 3.5 19.5l1-4Z');
+    svg.appendChild(p);
+    svg.appendChild(p2);
+    return svg;
+  }
+
+  function quoteItem(index) {
+    var li = document.createElement('li');
+    li.className = 'qitem' + (index === quote.idx ? ' is-current' : '');
+
+    if (editingQuote === index) {
+      var box = document.createElement('div');
+      box.className = 'qedit';
+
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'qinput';
+      input.maxLength = MAX_QUOTE_LEN;
+      input.value = quote.list[index];
+      input.setAttribute('aria-label', '문구 수정');
+
+      var save = document.createElement('button');
+      save.type = 'button';
+      save.className = 'qact qtxt';
+      save.textContent = '저장';
+      save.addEventListener('click', function () { commitQuoteEdit(index, input.value); });
+
+      var cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'qact qtxt';
+      cancel.textContent = '취소';
+      cancel.addEventListener('click', function () {
+        editingQuote = -1;
+        renderQuoteList();
+      });
+
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          commitQuoteEdit(index, input.value);
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          editingQuote = -1;
+          renderQuoteList();
+        }
+      });
+
+      box.appendChild(input);
+      box.appendChild(save);
+      box.appendChild(cancel);
+      li.appendChild(box);
+      window.setTimeout(function () {
+        try {
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
+        } catch (e) { /* ignore */ }
+      }, 40);
+      return li;
+    }
+
+    var text = document.createElement('span');
+    text.className = 'qtext';
+    text.textContent = quote.list[index];
+    li.appendChild(text);
+
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'qact';
+    edit.setAttribute('aria-label', '문구 수정');
+    edit.appendChild(pencilIcon());
+    edit.addEventListener('click', function () {
+      editingQuote = index;
+      renderQuoteList();
+    });
+    li.appendChild(edit);
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'qact';
+    del.setAttribute('aria-label', '문구 삭제');
+    del.textContent = '\u2715';
+    del.addEventListener('click', function () { deleteQuote(index); });
+    li.appendChild(del);
+
+    return li;
+  }
+
+  function renderQuoteList() {
+    if (!sheetOpen || !el.quoteList) return;
+    el.quoteList.innerHTML = '';
+    setText(el.quoteCount, quote.list.length + '개');
+    for (var i = 0; i < quote.list.length; i++) {
+      el.quoteList.appendChild(quoteItem(i));
+    }
+  }
+
+  function commitQuoteEdit(index, value) {
+    var next = normalizeQuote(value);
+    if (!next) {
+      showToast('문구를 적어 줘', 1700);
+      return;
+    }
+    for (var i = 0; i < quote.list.length; i++) {
+      if (i !== index && quote.list[i] === next) {
+        showToast('이미 있는 문구야', 1800);
+        return;
+      }
+    }
+    quote.list[index] = next;
+    editingQuote = -1;
+    saveQuotes();
+    renderQuote(false);
+    renderQuoteList();
+    showToast('문구를 고쳤어', 1500);
+  }
+
+  function addQuote() {
+    var next = normalizeQuote(el.quoteInput.value);
+    if (!next) {
+      showToast('문구를 먼저 적어 줘', 1700);
+      try { el.quoteInput.focus(); } catch (e) { /* ignore */ }
+      return;
+    }
+    for (var i = 0; i < quote.list.length; i++) {
+      if (quote.list[i] === next) {
+        showToast('이미 있는 문구야', 1800);
+        return;
+      }
+    }
+    quote.list.push(next);
+    quote.idx = quote.list.length - 1;
+    quote.lastSwitch = Date.now();
+    el.quoteInput.value = '';
+    editingQuote = -1;
+    saveQuotes();
+    renderQuote(true);
+    renderQuoteList();
+    showToast('문구를 추가했어', 1600);
+    try { el.quoteInput.focus(); } catch (e) { /* ignore */ }
+  }
+
+  function deleteQuote(index) {
+    if (quote.list.length <= 1) {
+      showToast('문구는 하나쯤은 남겨 둬야 해', 2200);
+      return;
+    }
+    quote.list.splice(index, 1);
+    if (index < quote.idx) quote.idx -= 1;
+    else if (index === quote.idx) quote.idx = quote.idx % quote.list.length;
+    if (quote.idx >= quote.list.length) quote.idx = 0;
+    editingQuote = -1;
+    saveQuotes();
+    renderQuote(true);
+    renderQuoteList();
+    showToast('문구를 지웠어', 1500);
+  }
+
+  function openSheet() {
+    if (sheetOpen) return;
+    sheetOpen = true;
+    editingQuote = -1;
+    if (sheetHideTimer) {
+      window.clearTimeout(sheetHideTimer);
+      sheetHideTimer = 0;
+    }
+    el.sheetBackdrop.hidden = false;
+    void el.sheetBackdrop.offsetWidth;
+    el.sheetBackdrop.classList.add('open');
+    document.body.classList.add('sheet-open');
+    renderModeOptions();
+    renderQuoteList();
+    try { el.quoteInput.value = ''; } catch (e) { /* ignore */ }
+    window.setTimeout(function () {
+      try { el.sheetClose.focus(); } catch (e) { /* ignore */ }
+    }, 80);
+  }
+
+  function closeSheet() {
+    if (!sheetOpen) return;
+    sheetOpen = false;
+    editingQuote = -1;
+    el.sheetBackdrop.classList.remove('open');
+    document.body.classList.remove('sheet-open');
+    sheetHideTimer = window.setTimeout(function () {
+      sheetHideTimer = 0;
+      if (!sheetOpen) el.sheetBackdrop.hidden = true;
+    }, 240);
+    try { el.settingsBtn.focus(); } catch (e) { /* ignore */ }
   }
 
   /* ---------------- sound ---------------- */
@@ -796,7 +1440,7 @@
   }
 
   function bindKeys() {
-    var keys = document.querySelectorAll('.key, .chip, .mode-tab');
+    var keys = document.querySelectorAll('.key, .chip, .mode-tab, .quote-btn, .gear-key, .sheet-close, .opt, .qadd');
     for (var i = 0; i < keys.length; i++) {
       (function (k) {
         k.addEventListener('pointerdown', function () {
@@ -1303,6 +1947,29 @@
   el.soundBtn.addEventListener('click', toggleSound);
   el.lockBtn.addEventListener('click', toggleLock);
 
+  /* quotes */
+  el.quoteBtn.addEventListener('click', stepQuote);
+  el.settingsBtn.addEventListener('click', openSheet);
+  el.sheetClose.addEventListener('click', closeSheet);
+  el.sheetBackdrop.addEventListener('click', function (ev) {
+    if (ev.target === el.sheetBackdrop) closeSheet();
+  });
+  el.optManual.addEventListener('click', function () { setQuoteMode('manual'); });
+  el.optAuto.addEventListener('click', function () { setQuoteMode('auto30'); });
+  el.quoteForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    addQuote();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' || !sheetOpen) return;
+    if (editingQuote >= 0) {
+      editingQuote = -1;
+      renderQuoteList();
+      return;
+    }
+    closeSheet();
+  });
+
   for (var i = 0; i < el.modeTabs.length; i++) {
     (function (tab) {
       tab.addEventListener('click', function () {
@@ -1327,6 +1994,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
     rolloverCheck();
+    quoteTick();
     if (wakeWant.timer || wakeWant.sw) acquireWakeLock();
     if (timer.running) {
       timer.remaining = Math.max(0, timer.endAt - nowMs());
@@ -1344,6 +2012,7 @@
   });
 
   window.setInterval(function () {
+    quoteTick();
     if (timer.running) {
       timer.remaining = Math.max(0, timer.endAt - nowMs());
       if (timer.remaining <= 0) {
@@ -1364,8 +2033,11 @@
   /* ---------------- init ---------------- */
   function init() {
     loadStore();
+    loadQuotes();
     bindKeys();
     lastDigits = '';
+    renderQuote(false);
+    quoteTick();
     renderDisplay();
     renderToday(false);
     renderLaps();
