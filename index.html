@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="공부 타이머">
 <meta name="format-detection" content="telephone=no">
 <title>공부 타이머</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dongle:wght@400&family=Gaegu:wght@400&family=Gamja+Flower&family=Jua&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: light dark;
@@ -33,6 +36,9 @@
     --lcd-ink:#2F342A;
     --lcd-off:rgba(47,52,42,.11);
     --chip-active:#C4C8B8;
+
+    /* Korean text stack used behind the cute display fonts */
+    --kr:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",system-ui,"Segoe UI","Malgun Gothic",sans-serif;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -365,6 +371,14 @@
   #lapList li.best .lap-split{ color:#6C7A5C; }
   #lapList li.best .lap-num::after{ content:" ★"; color:#6C7A5C; }
 
+  /* ---------- cute handwriting faces ---------- */
+  @font-face {
+    font-family: 'LeeSeoyun';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2202-2@1.0/LeeSeoyun.woff') format('woff');
+    font-weight: normal;
+    font-display: swap;
+  }
+
   /* ---------- quote bubble ---------- */
   .quotebar{
     position:relative;
@@ -407,16 +421,24 @@
   .quote-btn:active{ transform:translateY(1px); }
   .quote-text{
     display:-webkit-box;
-    -webkit-line-clamp:2;
+    -webkit-line-clamp:3;
     -webkit-box-orient:vertical;
     overflow:hidden;
-    font-size:13.5px;
-    font-weight:600;
-    line-height:1.5;
-    letter-spacing:-.01em;
+    font-family:'LeeSeoyun',var(--kr);
+    font-size:clamp(17px, 4.7vw, 20px);
+    font-weight:400;
+    line-height:1.45;
+    letter-spacing:0;
     word-break:keep-all;
     overflow-wrap:anywhere;
+    padding:2px 0 1px;
   }
+  /* the same size impression across the cute faces */
+  .quote-text[data-font="seoyun"]{ font-family:'LeeSeoyun',var(--kr); font-size:clamp(17px, 4.7vw, 20px); }
+  .quote-text[data-font="jua"]{ font-family:'Jua',var(--kr); font-size:clamp(16px, 4.4vw, 19px); }
+  .quote-text[data-font="gaegu"]{ font-family:'Gaegu',var(--kr); font-size:clamp(18px, 5vw, 22px); line-height:1.4; }
+  .quote-text[data-font="dongle"]{ font-family:'Dongle',var(--kr); font-size:clamp(21px, 5.9vw, 26px); line-height:1.35; }
+  .quote-text[data-font="gamja"]{ font-family:'Gamja Flower',var(--kr); font-size:clamp(17px, 4.7vw, 20px); line-height:1.4; }
   .quote-text.is-in{ animation:quoteIn .26s ease; }
   @keyframes quoteIn{
     from{ opacity:.2; transform:translateY(2px); }
@@ -551,6 +573,38 @@
   }
   .opt.is-on .opt-sub{ color:var(--ink); opacity:.72; }
 
+  .fontgrid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .fontpick{
+    appearance:none;
+    display:flex; align-items:center; justify-content:center;
+    min-height:54px;
+    padding:8px 6px 9px;
+    border:1.5px solid var(--hair-strong);
+    border-radius:13px;
+    background:transparent;
+    color:var(--text);
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:background .16s, border-color .16s, color .16s, transform .1s;
+  }
+  .fontpick:active{ transform:translateY(1px); }
+  .fontpick.is-on{
+    border-color:var(--ink);
+    background:var(--chip-active);
+    color:var(--ink);
+  }
+  .fontpick .fp-name{ display:block; line-height:1.1; font-weight:400; }
+  .fontpick.is-wide{ grid-column:1 / -1; }
+  .fontpick[data-qfont="seoyun"] .fp-name{ font-family:'LeeSeoyun',var(--kr); font-size:22px; }
+  .fontpick[data-qfont="jua"] .fp-name{ font-family:'Jua',var(--kr); font-size:19px; }
+  .fontpick[data-qfont="gaegu"] .fp-name{ font-family:'Gaegu',var(--kr); font-size:22px; }
+  .fontpick[data-qfont="dongle"] .fp-name{ font-family:'Dongle',var(--kr); font-size:25px; }
+  .fontpick[data-qfont="gamja"] .fp-name{ font-family:'Gamja Flower',var(--kr); font-size:20px; }
+
   .qform{ display:flex; gap:8px; }
   .qinput{
     flex:1 1 auto;
@@ -646,8 +700,7 @@
   .toast.show{ opacity:1; transform:translate(-50%, 0); }
 
   @media (max-width:360px){
-    .quote-btn{ padding:12px 26px 13px; }
-    .quote-text{ font-size:13px; }
+    .quote-btn{ padding:12px 24px 13px; }
     .timer{ padding:14px 13px 12px; border-radius:20px; }
     .start-key{ height:74px; }
     .start-label{ font-size:21px; }
@@ -669,7 +722,7 @@
 
   <div class="quotebar">
     <button type="button" class="quote-btn" id="quoteBtn" aria-label="동기부여 문구">
-      <span class="quote-text" id="quoteText">🫪눈 마주쳤으면 집중 안 한 거임</span>
+      <span class="quote-text" id="quoteText" data-font="seoyun">🫪눈 마주쳤으면 집중 안 한 거임</span>
     </button>
     <button type="button" class="gear-key" id="settingsBtn" aria-label="문구 설정 열기" title="문구 설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -852,6 +905,16 @@
         </button>
       </section>
       <section>
+        <span class="sheet-label">글씨체</span>
+        <div class="fontgrid" id="fontRow" role="group" aria-label="말풍선 글씨체">
+          <button type="button" class="fontpick is-wide is-on" data-qfont="seoyun" aria-pressed="true"><span class="fp-name">이서윤체</span></button>
+          <button type="button" class="fontpick" data-qfont="jua" aria-pressed="false"><span class="fp-name">주아체</span></button>
+          <button type="button" class="fontpick" data-qfont="gaegu" aria-pressed="false"><span class="fp-name">개구체</span></button>
+          <button type="button" class="fontpick" data-qfont="dongle" aria-pressed="false"><span class="fp-name">동글체</span></button>
+          <button type="button" class="fontpick" data-qfont="gamja" aria-pressed="false"><span class="fp-name">감자꽃체</span></button>
+        </div>
+      </section>
+      <section>
         <span class="sheet-label">내 문구 목록 <span class="cnt" id="quoteCount"></span></span>
         <form class="qform" id="quoteForm" autocomplete="off">
           <input class="qinput" id="quoteInput" type="text" maxlength="60" placeholder="마음에 드는 문구를 적어 줘" aria-label="새 문구">
@@ -875,6 +938,9 @@
 
   var STORE_KEY = 'study-timer-v2';
   var QUOTE_KEY = 'study-timer-quotes-v2';
+  var FONT_KEY = 'study-timer-quote-font-v1';
+  var FONT_IDS = ['seoyun', 'jua', 'gaegu', 'dongle', 'gamja'];
+  var FONT_NAMES = { seoyun: '이서윤체', jua: '주아체', gaegu: '개구체', dongle: '동글체', gamja: '감자꽃체' };
   var AUTO_SWITCH_MS = 30 * 60 * 1000;
   var MAX_QUOTE_LEN = 60;
   var DEFAULT_QUOTES = [
@@ -944,6 +1010,7 @@
     sheetClose: $('sheetClose'),
     optManual: $('optManual'),
     optAuto: $('optAuto'),
+    fontRow: $('fontRow'),
     quoteForm: $('quoteForm'),
     quoteInput: $('quoteInput'),
     quoteList: $('quoteList'),
@@ -972,6 +1039,7 @@
   var lastDigits = '';
   var lastTitle = '';
   var quote = { list: DEFAULT_QUOTES.slice(), idx: 0, mode: 'manual', lastSwitch: Date.now() };
+  var quoteFont = 'seoyun';
   var editingQuote = -1;
   var sheetOpen = false;
   var sheetHideTimer = 0;
@@ -1154,6 +1222,45 @@
         ? '이제 30분마다 문구가 저절로 바뀌어'
         : '이제 문구를 눌러야 바뀌어', 2000);
     }
+  }
+
+  /* ---------------- quote font ---------------- */
+  function isFontId(v) {
+    for (var i = 0; i < FONT_IDS.length; i++) {
+      if (FONT_IDS[i] === v) return true;
+    }
+    return false;
+  }
+
+  function loadQuoteFont() {
+    try {
+      var v = window.localStorage.getItem(FONT_KEY);
+      if (isFontId(v)) quoteFont = v;
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function renderFontOptions() {
+    if (!el.fontRow) return;
+    var btns = el.fontRow.querySelectorAll('[data-qfont]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-qfont') === quoteFont;
+      btns[i].classList.toggle('is-on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function applyQuoteFont() {
+    if (el.quoteText) el.quoteText.setAttribute('data-font', quoteFont);
+    renderFontOptions();
+  }
+
+  function setQuoteFont(id) {
+    if (!isFontId(id) || id === quoteFont) return;
+    quoteFont = id;
+    try { window.localStorage.setItem(FONT_KEY, quoteFont); } catch (e) { /* ignore */ }
+    applyQuoteFont();
+    renderQuote(true);
+    showToast('글씨체를 ' + FONT_NAMES[quoteFont] + '로 바꿨어', 1600);
   }
 
   function pencilIcon() {
@@ -1339,6 +1446,7 @@
     el.sheetBackdrop.classList.add('open');
     document.body.classList.add('sheet-open');
     renderModeOptions();
+    renderFontOptions();
     renderQuoteList();
     try { el.quoteInput.value = ''; } catch (e) { /* ignore */ }
     window.setTimeout(function () {
@@ -1974,6 +2082,12 @@
   });
   el.optManual.addEventListener('click', function () { setQuoteMode('manual'); });
   el.optAuto.addEventListener('click', function () { setQuoteMode('auto30'); });
+  if (el.fontRow) {
+    el.fontRow.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('[data-qfont]') : null;
+      if (btn) setQuoteFont(btn.getAttribute('data-qfont'));
+    });
+  }
   el.quoteForm.addEventListener('submit', function (ev) {
     ev.preventDefault();
     addQuote();
@@ -2052,8 +2166,10 @@
   function init() {
     loadStore();
     loadQuotes();
+    loadQuoteFont();
     bindKeys();
     lastDigits = '';
+    applyQuoteFont();
     renderQuote(false);
     quoteTick();
     renderDisplay();
