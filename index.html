@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF8F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1916" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="공부 타이머">
+<meta name="format-detection" content="telephone=no">
+<title>공부 타이머</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#FAF8F3;
+    --text:#4B423B;
+    --text-soft:#857A6E;
+    --text-faint:#A99E92;
+    --hair:rgba(75,66,59,.18);
+    --hair-strong:rgba(75,66,59,.40);
+
+    /* the timer itself keeps its cream plastic colours in dark mode too */
+    --ink:#4B423B;
+    --device:#EFE9DC;
+    --key:#F7F3EA;
+    --key-lip:#DCD4C3;
+    --key-running:#F1E3D2;
+    --key-running-lip:#D8C5B0;
+    --sage:#C4C8B8;
+    --sage-lip:#A6AB97;
+    --sage-ink:#4B423B;
+    --lcd:#B8BDA9;
+    --lcd-ink:#2F342A;
+    --lcd-off:rgba(47,52,42,.11);
+    --chip-active:#C4C8B8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1B1916;
+      --text:#E7DFD2;
+      --text-soft:#B0A497;
+      --text-faint:#8B8075;
+      --hair:rgba(231,223,210,.16);
+      --hair-strong:rgba(231,223,210,.38);
+    }
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html,body{ margin:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",system-ui,"Segoe UI","Malgun Gothic",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    -webkit-tap-highlight-color:transparent;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+  button{ font:inherit; color:inherit; }
+  :focus-visible{ outline:2px solid var(--text); outline-offset:3px; }
+
+  .stage{
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:18px;
+    padding:calc(env(safe-area-inset-top,0px) + 24px) 16px calc(env(safe-area-inset-bottom,0px) + 26px);
+  }
+
+  /* ---------- mode toggle ---------- */
+  .modebar{
+    display:flex; align-items:center; justify-content:center;
+    gap:14px;
+  }
+  .mode-tab{
+    appearance:none;
+    border:0;
+    background:none;
+    padding:9px 2px 8px;
+    font-size:14.5px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:var(--text-faint);
+    position:relative;
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:color .16s;
+  }
+  .mode-tab.is-active{ color:var(--text); }
+  .mode-tab.is-active::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:1px;
+    height:2px;
+    background:var(--text);
+    border-radius:2px;
+  }
+  .mode-dot{
+    width:3px; height:3px; border-radius:50%;
+    background:var(--text-faint);
+    display:block;
+    flex:none;
+  }
+
+  /* ---------- the timer ---------- */
+  .timer{
+    width:min(100%, 380px);
+    padding:16px 16px 14px;
+    border:2px solid var(--ink);
+    border-radius:22px;
+    background:var(--device);
+  }
+  .timer.shake{ animation:shake .34s ease; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-4px); }
+    45%{ transform:translateX(3px); }
+    70%{ transform:translateX(-2px); }
+  }
+
+  /* flat keys: 2px outline + crisp solid bottom lip, no blur anywhere */
+  .key{
+    --lip:4px;
+    --lip-color:var(--key-lip);
+    position:relative;
+    appearance:none;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--ink);
+    background:var(--key);
+    color:var(--ink);
+    border-radius:14px;
+    padding:0;
+    box-shadow:0 var(--lip) 0 0 var(--lip-color);
+    transition:transform .17s cubic-bezier(.34,1.46,.64,1), box-shadow .17s cubic-bezier(.34,1.46,.64,1);
+    cursor:pointer;
+    touch-action:manipulation;
+    user-select:none; -webkit-user-select:none;
+  }
+  .key:active, .key.is-pressed{
+    transform:translateY(var(--lip));
+    box-shadow:0 0 0 0 var(--lip-color);
+    transition-duration:.05s;
+  }
+  .key:disabled{ opacity:.38; cursor:default; }
+
+  .start-key{
+    --lip:4px;
+    width:100%;
+    height:84px;
+    margin-bottom:12px;
+    border-radius:16px;
+  }
+  .start-key.is-running{
+    background:var(--key-running);
+    --lip-color:var(--key-running-lip);
+  }
+  .start-label{
+    font-size:24px;
+    font-weight:800;
+    letter-spacing:.18em;
+    text-indent:.18em;
+    color:var(--ink);
+  }
+
+  .setrow{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:10px;
+  }
+  .setcol{ display:flex; flex-direction:column; align-items:stretch; }
+  .pill{
+    width:100%;
+    height:46px;
+    border-radius:999px;
+    background:var(--sage);
+    --lip-color:var(--sage-lip);
+    color:var(--sage-ink);
+  }
+  .pill-val{ font-size:13px; font-weight:800; letter-spacing:.02em; }
+  .cap{
+    margin-top:8px;
+    text-align:center;
+    font-size:9px; font-weight:800; letter-spacing:.18em;
+    color:var(--ink);
+    opacity:.55;
+    text-indent:.18em;
+  }
+
+  /* ---------- LCD ---------- */
+  .lcd{
+    margin-top:12px;
+    padding:9px 12px 12px;
+    border:2px solid var(--ink);
+    border-radius:12px;
+    background:var(--lcd);
+    overflow:hidden;
+  }
+  .lcd-top{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:8px;
+    margin-bottom:6px;
+    font-size:8px; font-weight:800; letter-spacing:.2em;
+    color:var(--lcd-ink);
+    opacity:.78;
+  }
+  .lcd-mode{ display:inline-flex; align-items:center; gap:4px; }
+  .lcd-mode .tri{ font-size:6px; line-height:1; }
+  .lcd-flags{ display:inline-flex; gap:8px; }
+  .flag{ display:none; }
+  .flag.show{ display:inline; }
+
+  .digits{
+    display:flex; align-items:center; justify-content:center;
+    gap:4px;
+    height:clamp(42px, 12.6vw, 62px);
+  }
+  .digits.blink{ animation:blink 1.05s steps(1,end) infinite; }
+  @keyframes blink{ 0%,49%{ opacity:1; } 50%,100%{ opacity:.26; } }
+  .digit{
+    height:100%; width:auto; display:block;
+    transform:skewX(-4deg);
+    flex:none;
+  }
+  .digit path{ fill:var(--lcd-off); }
+  .digit path.on{ fill:var(--lcd-ink); }
+  .sep{ position:relative; width:9px; height:100%; flex:none; }
+  .sep::before, .sep::after{
+    content:"";
+    position:absolute; left:50%;
+    width:5px; height:5px; margin-left:-2.5px;
+    border-radius:1.5px;
+    background:var(--lcd-ink);
+  }
+  .sep::before{ top:31%; }
+  .sep::after{ bottom:30%; }
+  .sep.dot::before{ display:none; }
+  .sep.dot::after{ bottom:25%; }
+  .digits .sep2d{ display:none; }
+  .digits.with-dot .sep2c{ display:none; }
+  .digits.with-dot .sep2d{ display:block; }
+
+  /* ---------- reset / switches ---------- */
+  .btnrow{
+    display:flex; align-items:flex-start; justify-content:center;
+    gap:8px;
+    margin-top:13px;
+  }
+  .reset-key{
+    --lip:3px;
+    min-width:126px;
+    height:40px;
+    border-radius:10px;
+    font-size:10px; font-weight:800; letter-spacing:.16em;
+    text-indent:.16em;
+  }
+  .icon-key{
+    --lip:3px;
+    width:46px;
+    height:40px;
+    border-radius:10px;
+  }
+  .icon-key .ico{ width:18px; height:18px; }
+  .icon-key .slash{ display:none; }
+  .icon-key.is-off .wave{ display:none; }
+  .icon-key.is-off .slash{ display:block; }
+  .icon-key.is-off{ color:var(--text-faint); }
+  .icon-key.is-on{ background:var(--sage); color:var(--ink); --lip-color:var(--sage-lip); }
+  .icon-key.is-on rect{ fill:currentColor; fill-opacity:.25; }
+
+  /* ---------- under the timer ---------- */
+  .under{
+    width:min(100%, 380px);
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .is-hidden{ display:none !important; }
+
+  .presets{
+    display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+  }
+  .chip{
+    appearance:none;
+    height:34px;
+    padding:0 15px;
+    border-radius:999px;
+    border:1.5px solid var(--hair-strong);
+    background:transparent;
+    color:var(--text);
+    font-size:12.5px; font-weight:700;
+    cursor:pointer;
+    touch-action:manipulation;
+    transition:background .16s, border-color .16s, color .16s, transform .1s;
+  }
+  .chip.is-active{
+    background:var(--chip-active);
+    border-color:var(--ink);
+    color:var(--ink);
+  }
+  .chip:active{ transform:translateY(1px); }
+
+  .sw-hint{
+    font-size:11.5px; font-weight:600;
+    color:var(--text-soft);
+    text-align:center;
+    line-height:1.5;
+  }
+  .sw-hint b{ font-weight:800; color:var(--text); }
+
+  .today{
+    margin-top:14px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--text-soft);
+    letter-spacing:-.01em;
+  }
+  .today b{
+    font-weight:800;
+    color:var(--text);
+    font-variant-numeric:tabular-nums;
+  }
+  .pop{ display:inline-block; animation:pop .45s ease; }
+  @keyframes pop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
+
+  /* ---------- laps ---------- */
+  .laps{
+    width:100%;
+    margin-top:14px;
+    border-top:1.5px solid var(--hair);
+  }
+  .laps-head{
+    appearance:none;
+    width:100%;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:11px 2px 9px;
+    background:transparent;
+    border:0;
+    font-size:10px; font-weight:800; letter-spacing:.14em;
+    color:var(--text-soft);
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  .laps-head .chev{
+    font-size:9px;
+    color:var(--text-faint);
+    transition:transform .18s ease;
+  }
+  .laps.collapsed .chev{ transform:rotate(-90deg); }
+  .laps.collapsed #lapList{ display:none; }
+  #lapList{
+    list-style:none; margin:0; padding:0;
+    max-height:204px; overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  #lapList li{
+    display:grid;
+    grid-template-columns:46px 1fr 1fr;
+    align-items:baseline;
+    padding:8px 2px;
+    border-bottom:1px solid var(--hair);
+    font-variant-numeric:tabular-nums;
+  }
+  .lap-num{ font-size:10.5px; font-weight:800; color:var(--text-faint); }
+  .lap-split{ font-size:13.5px; font-weight:800; color:var(--text); letter-spacing:-.01em; }
+  .lap-total{ font-size:11.5px; font-weight:600; color:var(--text-soft); }
+  #lapList li.best .lap-split{ color:#6C7A5C; }
+  #lapList li.best .lap-num::after{ content:" ★"; color:#6C7A5C; }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 20px);
+    transform:translate(-50%, 12px);
+    max-width:min(88vw, 380px);
+    padding:12px 18px;
+    border-radius:12px;
+    background:var(--text);
+    color:var(--bg);
+    font-size:13px; font-weight:700; letter-spacing:-.01em;
+    text-align:center;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .22s ease, transform .22s ease;
+    z-index:60;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  @media (max-width:360px){
+    .timer{ padding:14px 13px 12px; border-radius:20px; }
+    .start-key{ height:74px; }
+    .start-label{ font-size:21px; }
+    .setrow{ gap:8px; }
+    .reset-key{ min-width:112px; }
+    .icon-key{ width:44px; }
+  }
+  /* keep the top reachable when the page has to scroll (short screens, open lap list) */
+  @media (max-height:700px){
+    .stage{ justify-content:flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="modebar" role="tablist" aria-label="모드 선택">
+    <button type="button" class="mode-tab is-active" id="tabTimer" role="tab" aria-selected="true" aria-controls="timer" data-mode="timer">타이머</button>
+    <span class="mode-dot" aria-hidden="true"></span>
+    <button type="button" class="mode-tab" id="tabSw" role="tab" aria-selected="false" aria-controls="timer" data-mode="stopwatch">스톱워치</button>
+  </div>
+
+  <div class="timer" id="timer" role="tabpanel" aria-labelledby="tabTimer">
+    <button id="startBtn" class="key start-key" type="button" aria-label="시작">
+      <span class="start-label" id="startLabel">START</span>
+    </button>
+
+    <div class="setrow">
+      <div class="setcol">
+        <button id="hourBtn" class="key pill" type="button" aria-label="1시간 늘리기">
+          <span class="pill-val" id="hourVal">+1h</span>
+        </button>
+        <span class="cap" id="hourCap">HOUR</span>
+      </div>
+      <div class="setcol">
+        <button id="minBtn" class="key pill" type="button" aria-label="1분 늘리기">
+          <span class="pill-val" id="minVal">+1m</span>
+        </button>
+        <span class="cap" id="minCap">MIN</span>
+      </div>
+      <div class="setcol">
+        <button id="secBtn" class="key pill" type="button" aria-label="10초 늘리기">
+          <span class="pill-val" id="secVal">+10s</span>
+        </button>
+        <span class="cap" id="secCap">SEC</span>
+      </div>
+    </div>
+
+    <div class="lcd" id="lcd">
+      <div class="lcd-top">
+        <span class="lcd-mode"><span class="tri">&#9650;</span><span id="lcdMode">TIMER</span></span>
+        <span class="lcd-flags">
+          <span class="flag" id="flagLock">LOCK</span>
+          <span class="flag" id="flagMute">MUTE</span>
+        </span>
+      </div>
+
+      <div class="digits" id="digits" aria-label="남은 시간 00:25:00">
+        <svg class="digit" viewBox="0 0 40 66" aria-hidden="true">
+          <path d="M8.25,1 L31.75,1 L35,4.25 L31.75,7.5 L8.25,7.5 L5,4.25 Z"/>
+          <path d="M33,8.5 L36.5,5 L40,8.5 L40,24.5 L36.5,28 L33,24.5 Z"/>
+          <path d="M33,41.5 L36.5,38 L40,41.5 L40,57.5 L36.5,61 L33,57.5 Z"/>
+          <path d="M8.25,58.5 L31.75,58.5 L35,61.75 L31.75,65 L8.25,65 L5,61.75 Z"/>
+          <path d="M0.5,41.5 L4,38 L7.5,41.5 L7.5,57.5 L4,61 L0.5,57.5 Z"/>
+          <path d="M0.5,8.5 L4,5 L7.5,8.5 L7.5,24.5 L4,28 L0.5,24.5 Z"/>
+          <path d="M8.5,29.5 L31.5,29.5 L35,33 L31.5,36.5 L8.5,36.5 L5,33 Z"/>
+        </svg>
+        <svg class="digit" viewBox="0 0 40 66" aria-hidden="true">
+          <path d="M8.25,1 L31.75,1 L35,4.25 L31.75,7.5 L8.25,7.5 L5,4.25 Z"/>
+          <path d="M33,8.5 L36.5,5 L40,8.5 L40,24.5 L36.5,28 L33,24.5 Z"/>
+          <path d="M33,41.5 L36.5,38 L40,41.5 L40,57.5 L36.5,61 L33,57.5 Z"/>
+          <path d="M8.25,58.5 L31.75,58.5 L35,61.75 L31.75,65 L8.25,65 L5,61.75 Z"/>
+          <path d="M0.5,41.5 L4,38 L7.5,41.5 L7.5,57.5 L4,61 L0.5,57.5 Z"/>
+          <path d="M0.5,8.5 L4,5 L7.5,8.5 L7.5,24.5 L4,28 L0.5,24.5 Z"/>
+          <path d="M8.5,29.5 L31.5,29.5 L35,33 L31.5,36.5 L8.5,36.5 L5,33 Z"/>
+        </svg>
+        <span class="sep sep1"></span>
+        <svg class="digit" viewBox="0 0 40 66" aria-hidden="true">
+          <path d="M8.25,1 L31.75,1 L35,4.25 L31.75,7.5 L8.25,7.5 L5,4.25 Z"/>
+          <path d="M33,8.5 L36.5,5 L40,8.5 L40,24.5 L36.5,28 L33,24.5 Z"/>
+          <path d="M33,41.5 L36.5,38 L40,41.5 L40,57.5 L36.5,61 L33,57.5 Z"/>
+          <path d="M8.25,58.5 L31.75,58.5 L35,61.75 L31.75,65 L8.25,65 L5,61.75 Z"/>
+          <path d="M0.5,41.5 L4,38 L7.5,41.5 L7.5,57.5 L4,61 L0.5,57.5 Z"/>
+          <path d="M0.5,8.5 L4,5 L7.5,8.5 L7.5,24.5 L4,28 L0.5,24.5 Z"/>
+          <path d="M8.5,29.5 L31.5,29.5 L35,33 L31.5,36.5 L8.5,36.5 L5,33 Z"/>
+        </svg>
+        <svg class="digit" viewBox="0 0 40 66" aria-hidden="true">
+          <path d="M8.25,1 L31.75,1 L35,4.25 L31.75,7.5 L8.25,7.5 L5,4.25 Z"/>
+          <path d="M33,8.5 L36.5,5 L40,8.5 L40,24.5 L36.5,28 L33,24.5 Z"/>
+          <path d="M33,41.5 L36.5,38 L40,41.5 L40,57.5 L36.5,61 L33,57.5 Z"/>
+          <path d="M8.25,58.5 L31.75,58.5 L35,61.75 L31.75,65 L8.25,65 L5,61.75 Z"/>
+          <path d="M0.5,41.5 L4,38 L7.5,41.5 L7.5,57.5 L4,61 L0.5,57.5 Z"/>
+          <path d="M0.5,8.5 L4,5 L7.5,8.5 L7.5,24.5 L4,28 L0.5,24.5 Z"/>
+          <path d="M8.5,29.5 L31.5,29.5 L35,33 L31.5,36.5 L8.5,36.5 L5,33 Z"/>
+        </svg>
+        <span class="sep sep2c"></span>
+        <span class="sep sep2d dot"></span>
+        <svg class="digit" viewBox="0 0 40 66" aria-hidden="true">
+          <path d="M8.25,1 L31.75,1 L35,4.25 L31.75,7.5 L8.25,7.5 L5,4.25 Z"/>
+          <path d="M33,8.5 L36.5,5 L40,8.5 L40,24.5 L36.5,28 L33,24.5 Z"/>
+          <path d="M33,41.5 L36.5,38 L40,41.5 L40,57.5 L36.5,61 L33,57.5 Z"/>
+          <path d="M8.25,58.5 L31.75,58.5 L35,61.75 L31.75,65 L8.25,65 L5,61.75 Z"/>
+          <path d="M0.5,41.5 L4,38 L7.5,41.5 L7.5,57.5 L4,61 L0.5,57.5 Z"/>
+          <path d="M0.5,8.5 L4,5 L7.5,8.5 L7.5,24.5 L4,28 L0.5,24.5 Z"/>
+          <path d="M8.5,29.5 L31.5,29.5 L35,33 L31.5,36.5 L8.5,36.5 L5,33 Z"/>
+        </svg>
+        <svg class="digit" viewBox="0 0 40 66" aria-hidden="true">
+          <path d="M8.25,1 L31.75,1 L35,4.25 L31.75,7.5 L8.25,7.5 L5,4.25 Z"/>
+          <path d="M33,8.5 L36.5,5 L40,8.5 L40,24.5 L36.5,28 L33,24.5 Z"/>
+          <path d="M33,41.5 L36.5,38 L40,41.5 L40,57.5 L36.5,61 L33,57.5 Z"/>
+          <path d="M8.25,58.5 L31.75,58.5 L35,61.75 L31.75,65 L8.25,65 L5,61.75 Z"/>
+          <path d="M0.5,41.5 L4,38 L7.5,41.5 L7.5,57.5 L4,61 L0.5,57.5 Z"/>
+          <path d="M0.5,8.5 L4,5 L7.5,8.5 L7.5,24.5 L4,28 L0.5,24.5 Z"/>
+          <path d="M8.5,29.5 L31.5,29.5 L35,33 L31.5,36.5 L8.5,36.5 L5,33 Z"/>
+        </svg>
+        <svg class="digit" viewBox="0 0 40 66" aria-hidden="true">
+          <path d="M8.25,1 L31.75,1 L35,4.25 L31.75,7.5 L8.25,7.5 L5,4.25 Z"/>
+          <path d="M33,8.5 L36.5,5 L40,8.5 L40,24.5 L36.5,28 L33,24.5 Z"/>
+          <path d="M33,41.5 L36.5,38 L40,41.5 L40,57.5 L36.5,61 L33,57.5 Z"/>
+          <path d="M8.25,58.5 L31.75,58.5 L35,61.75 L31.75,65 L8.25,65 L5,61.75 Z"/>
+          <path d="M0.5,41.5 L4,38 L7.5,41.5 L7.5,57.5 L4,61 L0.5,57.5 Z"/>
+          <path d="M0.5,8.5 L4,5 L7.5,8.5 L7.5,24.5 L4,28 L0.5,24.5 Z"/>
+          <path d="M8.5,29.5 L31.5,29.5 L35,33 L31.5,36.5 L8.5,36.5 L5,33 Z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="btnrow">
+      <button id="resetBtn" class="key reset-key" type="button" aria-label="초기화">
+        <span id="resetLabel">RESET</span>
+      </button>
+      <button id="soundBtn" class="key icon-key" type="button" aria-pressed="true" aria-label="소리 끄기" title="소리">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6.6 9H3.4v6h3.2L11 19V5Z"/>
+          <path class="wave" d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8"/>
+          <path class="wave" d="M18.2 6a8.4 8.4 0 0 1 0 12"/>
+          <path class="slash" d="M4.5 4.5l15 15"/>
+        </svg>
+      </button>
+      <button id="lockBtn" class="key icon-key" type="button" aria-pressed="false" aria-label="버튼 잠금" title="잠금">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4.5" y="10.5" width="15" height="9.5" rx="3"/>
+          <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="under">
+    <div class="presets" id="presetRow">
+      <button type="button" class="chip" data-min="5">5분</button>
+      <button type="button" class="chip" data-min="10">10분</button>
+      <button type="button" class="chip" data-min="25">25분</button>
+      <button type="button" class="chip" data-min="50">50분</button>
+    </div>
+
+    <div class="sw-hint is-hidden" id="swHint">스톱워치는 <b>MIN</b> 버튼을 누르면 <b>LAP</b>이 찍혀요</div>
+
+    <div class="today">
+      오늘 집중 <span id="todayVal"><b id="todayCount">0회</b> · <b id="todayMin">0분</b></span>
+    </div>
+
+    <div class="laps" id="lapsCard" hidden>
+      <button class="laps-head" id="lapsHead" type="button" aria-expanded="true" aria-controls="lapList">
+        <span id="lapsTitle">LAP 기록</span>
+        <span class="chev" aria-hidden="true">&#9660;</span>
+      </button>
+      <ol id="lapList"></ol>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="padding:20px;text-align:center;">이 페이지는 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'study-timer-v2';
+  var MIN_MS = 60000;
+  var MAX_SET = 99 * 3600000 + 59 * MIN_MS + 59000;
+  var DEFAULT_SET = 25 * MIN_MS;
+  var LETTERS = 'abcdefg';
+  var SEGMAP = {
+    '0': 'abcdef',
+    '1': 'bc',
+    '2': 'abdeg',
+    '3': 'abcdg',
+    '4': 'bcfg',
+    '5': 'acdfg',
+    '6': 'acdefg',
+    '7': 'abc',
+    '8': 'abcdefg',
+    '9': 'abcdfg',
+    ' ': ''
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  var el = {
+    timer: $('timer'),
+    startBtn: $('startBtn'),
+    startLabel: $('startLabel'),
+    hourBtn: $('hourBtn'),
+    hourVal: $('hourVal'),
+    hourCap: $('hourCap'),
+    minBtn: $('minBtn'),
+    minVal: $('minVal'),
+    minCap: $('minCap'),
+    secBtn: $('secBtn'),
+    secVal: $('secVal'),
+    secCap: $('secCap'),
+    lcd: $('lcd'),
+    lcdMode: $('lcdMode'),
+    flagLock: $('flagLock'),
+    flagMute: $('flagMute'),
+    digits: $('digits'),
+    resetBtn: $('resetBtn'),
+    resetLabel: $('resetLabel'),
+    soundBtn: $('soundBtn'),
+    lockBtn: $('lockBtn'),
+    presetRow: $('presetRow'),
+    presetChips: Array.prototype.slice.call(document.querySelectorAll('#presetRow .chip')),
+    swHint: $('swHint'),
+    todayVal: $('todayVal'),
+    todayCount: $('todayCount'),
+    todayMin: $('todayMin'),
+    lapsCard: $('lapsCard'),
+    lapsHead: $('lapsHead'),
+    lapsTitle: $('lapsTitle'),
+    lapList: $('lapList'),
+    toast: $('toast'),
+    modeTabs: Array.prototype.slice.call(document.querySelectorAll('.mode-tab'))
+  };
+
+  var segRefs = Array.prototype.map.call(
+    document.querySelectorAll('#digits .digit'),
+    function (digit) {
+      return Array.prototype.slice.call(digit.querySelectorAll('path'));
+    }
+  );
+
+  var store = { date: '', count: 0, sec: 0, sound: true };
+  var ui = { mode: 'timer' };
+  var timer = { setMs: DEFAULT_SET, remaining: DEFAULT_SET, running: false, endAt: 0, raf: 0, done: false };
+  var sw = { running: false, base: 0, startedAt: 0, raf: 0, laps: [] };
+  var locked = false;
+  var resetArmed = false;
+  var armingTimer = 0;
+  var wakeWant = { timer: false, sw: false };
+  var wakeLock = null;
+  var audioCtx = null;
+  var noiseBuf = null;
+  var toastTimer = 0;
+  var lastDigits = '';
+  var lastDot = null;
+  var lastTitle = '';
+
+  function nowMs() {
+    return (window.performance && typeof window.performance.now === 'function')
+      ? window.performance.now()
+      : Date.now();
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function setText(node, value) {
+    if (node && node.textContent !== value) node.textContent = value;
+  }
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  /* ---------------- storage ---------------- */
+  function loadStore() {
+    store.date = todayKey();
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+      if (typeof data.sound === 'boolean') store.sound = data.sound;
+      if (data.date === todayKey()) {
+        if (typeof data.count === 'number' && isFinite(data.count)) store.count = Math.max(0, Math.floor(data.count));
+        if (typeof data.sec === 'number' && isFinite(data.sec)) store.sec = Math.max(0, Math.floor(data.sec));
+      }
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function saveStore() {
+    try {
+      store.date = todayKey();
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({
+        date: store.date,
+        count: store.count,
+        sec: store.sec,
+        sound: store.sound
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function rolloverCheck() {
+    var key = todayKey();
+    if (store.date && store.date !== key) {
+      store.date = key;
+      store.count = 0;
+      store.sec = 0;
+      saveStore();
+      renderToday(false);
+    }
+    store.date = key;
+  }
+
+  /* ---------------- sound ---------------- */
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        var p = audioCtx.resume();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getNoise(ctx) {
+    if (noiseBuf) return noiseBuf;
+    var len = Math.max(1, Math.floor(ctx.sampleRate * 0.035));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    }
+    noiseBuf = buf;
+    return buf;
+  }
+
+  /* short mechanical click for every key press */
+  function clickSound() {
+    if (!store.sound) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var t = ctx.currentTime + 0.005;
+      var src = ctx.createBufferSource();
+      src.buffer = getNoise(ctx);
+      var bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 2300;
+      bp.Q.value = 1.1;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.20, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(t);
+
+      var osc = ctx.createOscillator();
+      var og = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(190, t);
+      osc.frequency.exponentialRampToValueAtTime(95, t + 0.06);
+      og.gain.setValueAtTime(0.05, t);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      osc.connect(og); og.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.09);
+    } catch (e) { /* ignore */ }
+  }
+
+  function tone(ctx, freq, at, dur, peak) {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.linearRampToValueAtTime(peak, at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + dur + 0.05);
+  }
+
+  function chime() {
+    if (!store.sound) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var t = ctx.currentTime + 0.03;
+      tone(ctx, 783.99, t, 0.9, 0.16);
+      tone(ctx, 1046.50, t + 0.17, 1.1, 0.13);
+      tone(ctx, 1318.51, t + 0.34, 1.3, 0.09);
+      tone(ctx, 783.99, t + 1.10, 0.9, 0.09);
+      tone(ctx, 1046.50, t + 1.27, 1.2, 0.07);
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ---------------- press feel ---------------- */
+  function pressFx(node) {
+    if (!node) return;
+    node.classList.add('is-pressed');
+    window.setTimeout(function () {
+      node.classList.remove('is-pressed');
+    }, 130);
+  }
+
+  function bindKeys() {
+    var keys = document.querySelectorAll('.key, .chip, .mode-tab');
+    for (var i = 0; i < keys.length; i++) {
+      (function (k) {
+        k.addEventListener('pointerdown', function () {
+          if (k.disabled) return;
+          ensureAudio();
+          clickSound();
+          pressFx(k);
+        });
+        k.addEventListener('click', function () {
+          if (!k.disabled) pressFx(k);
+        });
+      })(keys[i]);
+    }
+  }
+
+  /* ---------------- wake lock ---------------- */
+  function acquireWakeLock() {
+    try {
+      if (wakeLock) return;
+      if (!('wakeLock' in navigator)) return;
+      if (document.visibilityState !== 'visible') return;
+      navigator.wakeLock.request('screen').then(function (lock) {
+        wakeLock = lock;
+        if (lock.addEventListener) {
+          lock.addEventListener('release', function () {
+            if (wakeLock === lock) wakeLock = null;
+          });
+        }
+      }).catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (!wakeLock) return;
+      var l = wakeLock;
+      wakeLock = null;
+      if (l && typeof l.release === 'function') l.release();
+    } catch (e) { /* ignore */ }
+  }
+
+  function syncWakeLock() {
+    if (wakeWant.timer || wakeWant.sw) acquireWakeLock();
+    else releaseWakeLock();
+  }
+
+  /* ---------------- display ---------------- */
+  function paintDigits(str) {
+    if (str === lastDigits) return;
+    lastDigits = str;
+    for (var i = 0; i < 6; i++) {
+      var on = SEGMAP[str.charAt(i)] || '';
+      var paths = segRefs[i];
+      if (!paths) continue;
+      for (var j = 0; j < 7; j++) {
+        var lit = on.indexOf(LETTERS.charAt(j)) >= 0;
+        if (paths[j].classList.contains('on') !== lit) {
+          paths[j].classList.toggle('on', lit);
+        }
+      }
+    }
+    el.digits.setAttribute('aria-label',
+      (ui.mode === 'timer' ? '남은 시간 ' : '경과 시간 ') +
+      str.charAt(0) + str.charAt(1) + ':' + str.charAt(2) + str.charAt(3) + ':' + str.charAt(4) + str.charAt(5));
+  }
+
+  function renderDisplay() {
+    var str = '000000';
+    var withDot = false;
+
+    if (ui.mode === 'stopwatch') {
+      var lapOff = swElapsed() <= 0 || locked;
+      if (el.minBtn.disabled !== lapOff) el.minBtn.disabled = lapOff;
+    }
+
+    if (ui.mode === 'timer') {
+      var total = Math.ceil(Math.max(0, timer.remaining) / 1000);
+      var h = Math.min(99, Math.floor(total / 3600));
+      var m = Math.floor((total % 3600) / 60);
+      var s = total % 60;
+      str = pad2(h) + pad2(m) + pad2(s);
+    } else {
+      var ms = swElapsed();
+      var secs = Math.floor(ms / 1000);
+      var s2 = secs % 60;
+      var m2 = Math.floor(secs / 60) % 60;
+      var h2 = Math.floor(secs / 3600);
+      if (h2 > 0) {
+        str = pad2(Math.min(99, h2)) + pad2(m2) + pad2(s2);
+      } else {
+        str = pad2(m2) + pad2(s2) + pad2(Math.floor(ms / 10) % 100);
+        withDot = true;
+      }
+    }
+
+    paintDigits(str);
+    if (withDot !== lastDot) {
+      lastDot = withDot;
+      if (el.digits.classList.contains('with-dot') !== withDot) {
+        el.digits.classList.toggle('with-dot', withDot);
+      }
+    }
+    renderTitle(str);
+  }
+
+  function renderTitle(str) {
+    var running = (ui.mode === 'timer') ? timer.running : sw.running;
+    var t = running
+      ? str.charAt(0) + str.charAt(1) + ':' + str.charAt(2) + str.charAt(3) + ':' + str.charAt(4) + str.charAt(5) + ' · 공부 타이머'
+      : '공부 타이머';
+    if (t !== lastTitle) {
+      lastTitle = t;
+      document.title = t;
+    }
+  }
+
+  /* ---------------- UI sync ---------------- */
+  function syncKeys() {
+    var timerMode = ui.mode === 'timer';
+    var running = timerMode ? timer.running : sw.running;
+
+    setText(el.startLabel, running ? 'STOP' : 'START');
+    el.startBtn.setAttribute('aria-label', running ? '일시정지' : '시작');
+    el.startBtn.classList.toggle('is-running', running);
+
+    setText(el.lcdMode, timerMode ? 'TIMER' : 'STOPWATCH');
+
+    setText(el.minVal, timerMode ? '+1m' : 'LAP');
+    setText(el.minCap, timerMode ? 'MIN' : 'LAP');
+    el.minBtn.setAttribute('aria-label', timerMode ? '1분 늘리기' : '구간 기록');
+
+    el.hourBtn.disabled = !timerMode || timer.running || locked;
+    el.secBtn.disabled = !timerMode || timer.running || locked;
+    el.minBtn.disabled = timerMode ? (timer.running || locked) : (swElapsed() <= 0 || locked);
+
+    el.resetBtn.disabled = locked;
+    setText(el.resetLabel, resetArmed ? 'SURE?' : 'RESET');
+    el.resetBtn.setAttribute('aria-label', resetArmed ? '한 번 더 누르면 초기화' : '초기화');
+
+    el.lockBtn.classList.toggle('is-on', locked);
+    el.lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+    el.soundBtn.classList.toggle('is-off', !store.sound);
+    el.soundBtn.setAttribute('aria-pressed', store.sound ? 'true' : 'false');
+    el.soundBtn.setAttribute('aria-label', store.sound ? '소리 끄기' : '소리 켜기');
+
+    if (el.flagLock.classList.contains('show') !== locked) el.flagLock.classList.toggle('show', locked);
+    if (el.flagMute.classList.contains('show') === store.sound) el.flagMute.classList.toggle('show', !store.sound);
+
+    if (el.presetRow.classList.contains('is-hidden') === timerMode) {
+      el.presetRow.classList.toggle('is-hidden', !timerMode);
+    }
+    if (el.swHint.classList.contains('is-hidden') !== timerMode) {
+      el.swHint.classList.toggle('is-hidden', timerMode);
+    }
+
+    for (var i = 0; i < el.modeTabs.length; i++) {
+      var tab = el.modeTabs[i];
+      var on = tab.getAttribute('data-mode') === ui.mode;
+      if (tab.classList.contains('is-active') !== on) tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+
+    renderPresets();
+  }
+
+  function renderPresets() {
+    var activeMin = (ui.mode === 'timer' && timer.setMs > 0 && timer.setMs % MIN_MS === 0)
+      ? timer.setMs / MIN_MS
+      : -1;
+    for (var i = 0; i < el.presetChips.length; i++) {
+      var chip = el.presetChips[i];
+      var on = parseInt(chip.getAttribute('data-min'), 10) === activeMin;
+      if (chip.classList.contains('is-active') !== on) chip.classList.toggle('is-active', on);
+    }
+  }
+
+  function renderToday(pop) {
+    setText(el.todayCount, store.count + '회');
+    setText(el.todayMin, Math.round(store.sec / 60) + '분');
+    if (pop) {
+      el.todayVal.classList.remove('pop');
+      void el.todayVal.offsetWidth;
+      el.todayVal.classList.add('pop');
+    }
+  }
+
+  function addSession(durationMs) {
+    if (store.date !== todayKey()) {
+      store.date = todayKey();
+      store.count = 0;
+      store.sec = 0;
+    }
+    store.count += 1;
+    store.sec += Math.round(durationMs / 1000);
+    saveStore();
+    renderToday(true);
+  }
+
+  function showToast(msg, ms) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      el.toast.classList.remove('show');
+    }, ms || 4200);
+  }
+
+  function shake() {
+    el.timer.classList.remove('shake');
+    void el.timer.offsetWidth;
+    el.timer.classList.add('shake');
+    window.setTimeout(function () { el.timer.classList.remove('shake'); }, 380);
+  }
+
+  /* ---------------- timer ---------------- */
+  function setBlink(on) {
+    if (el.digits.classList.contains('blink') !== on) {
+      el.digits.classList.toggle('blink', on);
+    }
+  }
+
+  function adjust(kind) {
+    if (ui.mode !== 'timer' || timer.running || locked) return;
+    var add = kind === 'h' ? 3600000 : kind === 'm' ? MIN_MS : 10000;
+    var base = Math.max(0, timer.remaining);
+    var next = Math.min(MAX_SET, base + add);
+    timer.remaining = next;
+    timer.setMs = next;
+    timer.done = false;
+    setBlink(false);
+    renderDisplay();
+    syncKeys();
+  }
+
+  function applyPreset(minutes) {
+    if (ui.mode !== 'timer' || timer.running || locked) return;
+    if (!minutes || minutes < 1) return;
+    timer.setMs = minutes * MIN_MS;
+    timer.remaining = timer.setMs;
+    timer.done = false;
+    setBlink(false);
+    renderDisplay();
+    syncKeys();
+  }
+
+  function startTimer() {
+    if (timer.remaining <= 0) {
+      if (timer.setMs > 0) {
+        timer.remaining = timer.setMs;
+      } else {
+        shake();
+        showToast('먼저 시간을 맞춰줘 · HOUR · MIN · SEC', 2600);
+        return;
+      }
+    }
+    timer.done = false;
+    setBlink(false);
+    timer.endAt = nowMs() + timer.remaining;
+    timer.running = true;
+    wakeWant.timer = true;
+    syncWakeLock();
+    syncKeys();
+    renderDisplay();
+    if (!timer.raf) timer.raf = window.requestAnimationFrame(timerTick);
+  }
+
+  function pauseTimer() {
+    if (!timer.running) return;
+    timer.remaining = Math.max(0, timer.endAt - nowMs());
+    timer.running = false;
+    if (timer.raf) {
+      window.cancelAnimationFrame(timer.raf);
+      timer.raf = 0;
+    }
+    wakeWant.timer = false;
+    syncWakeLock();
+    syncKeys();
+    renderDisplay();
+  }
+
+  function timerTick() {
+    timer.raf = 0;
+    if (!timer.running) return;
+    timer.remaining = Math.max(0, timer.endAt - nowMs());
+    if (timer.remaining <= 0) {
+      finishTimer();
+      return;
+    }
+    renderDisplay();
+    timer.raf = window.requestAnimationFrame(timerTick);
+  }
+
+  function finishTimer() {
+    if (timer.raf) {
+      window.cancelAnimationFrame(timer.raf);
+      timer.raf = 0;
+    }
+    timer.running = false;
+    timer.remaining = 0;
+    timer.done = true;
+    wakeWant.timer = false;
+    syncWakeLock();
+    renderDisplay();
+    setBlink(true);
+    addSession(timer.setMs);
+    chime();
+    showToast('타이머 끝! 수고했어 👏', 6000);
+    try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) { /* ignore */ }
+    syncKeys();
+  }
+
+  /* ---------------- stopwatch ---------------- */
+  function swElapsed() {
+    return sw.running ? sw.base + Math.max(0, nowMs() - sw.startedAt) : sw.base;
+  }
+
+  function startStopwatch() {
+    ensureAudio();
+    sw.startedAt = nowMs();
+    sw.running = true;
+    wakeWant.sw = true;
+    syncWakeLock();
+    syncKeys();
+    if (!sw.raf) sw.raf = window.requestAnimationFrame(swTick);
+  }
+
+  function pauseStopwatch() {
+    if (!sw.running) return;
+    sw.base = Math.max(0, swElapsed());
+    sw.running = false;
+    if (sw.raf) {
+      window.cancelAnimationFrame(sw.raf);
+      sw.raf = 0;
+    }
+    wakeWant.sw = false;
+    syncWakeLock();
+    syncKeys();
+    renderDisplay();
+  }
+
+  function swTick() {
+    sw.raf = 0;
+    if (!sw.running) return;
+    renderDisplay();
+    sw.raf = window.requestAnimationFrame(swTick);
+  }
+
+  function addLap() {
+    if (ui.mode !== 'stopwatch' || locked) return;
+    var total = swElapsed();
+    if (total <= 0) return;
+    var prev = sw.laps.length ? sw.laps[sw.laps.length - 1].total : 0;
+    sw.laps.push({ total: total, split: Math.max(0, total - prev) });
+    renderLaps();
+    syncKeys();
+    renderDisplay();
+    showToast('LAP ' + sw.laps.length + ' 기록!', 1400);
+  }
+
+  function formatLap(ms) {
+    var totalCs = Math.floor(Math.max(0, ms) / 10);
+    var cs = totalCs % 100;
+    var secs = Math.floor(totalCs / 100);
+    var s = secs % 60;
+    var m = Math.floor(secs / 60) % 60;
+    var h = Math.floor(secs / 3600);
+    return (h > 0 ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s) + '.' + pad2(cs);
+  }
+
+  function renderLaps() {
+    if (!sw.laps.length) {
+      el.lapsCard.hidden = true;
+      el.lapList.innerHTML = '';
+      return;
+    }
+    el.lapsCard.hidden = false;
+    setText(el.lapsTitle, 'LAP 기록 · ' + sw.laps.length + '개');
+
+    var min = Infinity;
+    var i;
+    for (i = 0; i < sw.laps.length; i++) {
+      if (sw.laps[i].split < min) min = sw.laps[i].split;
+    }
+    var canMark = sw.laps.length >= 2;
+    var html = '';
+    for (i = sw.laps.length - 1; i >= 0; i--) {
+      var lap = sw.laps[i];
+      var best = canMark && lap.split === min;
+      html += '<li' + (best ? ' class="best"' : '') + '>'
+        + '<span class="lap-num">' + (i + 1) + '</span>'
+        + '<span class="lap-split">' + formatLap(lap.split) + '</span>'
+        + '<span class="lap-total">' + formatLap(lap.total) + '</span>'
+        + '</li>';
+    }
+    el.lapList.innerHTML = html;
+  }
+
+  /* ---------------- reset ---------------- */
+  function needsConfirm() {
+    if (ui.mode === 'timer') {
+      return timer.running || (timer.remaining > 0 && timer.remaining < timer.setMs);
+    }
+    return swElapsed() > 0 || sw.laps.length > 0;
+  }
+
+  function disarmReset() {
+    resetArmed = false;
+    if (armingTimer) {
+      window.clearTimeout(armingTimer);
+      armingTimer = 0;
+    }
+  }
+
+  function doReset() {
+    if (locked) return;
+    if (needsConfirm()) {
+      if (!resetArmed) {
+        resetArmed = true;
+        if (armingTimer) window.clearTimeout(armingTimer);
+        armingTimer = window.setTimeout(function () {
+          resetArmed = false;
+          armingTimer = 0;
+          syncKeys();
+        }, 3000);
+        syncKeys();
+        showToast('한 번 더 누르면 초기화돼', 2000);
+        return;
+      }
+      disarmReset();
+    }
+
+    if (ui.mode === 'timer') {
+      if (timer.running) {
+        timer.running = false;
+        if (timer.raf) { window.cancelAnimationFrame(timer.raf); timer.raf = 0; }
+        wakeWant.timer = false;
+        syncWakeLock();
+      }
+      timer.remaining = 0;
+      timer.setMs = 0;
+      timer.done = false;
+      setBlink(false);
+      lastDigits = '';
+      renderDisplay();
+    } else {
+      if (sw.running) {
+        sw.running = false;
+        if (sw.raf) { window.cancelAnimationFrame(sw.raf); sw.raf = 0; }
+        wakeWant.sw = false;
+        syncWakeLock();
+      }
+      sw.base = 0;
+      sw.startedAt = 0;
+      sw.laps = [];
+      lastDot = null;
+      lastDigits = '';
+      renderLaps();
+      renderDisplay();
+    }
+    syncKeys();
+  }
+
+  /* ---------------- mode / switches ---------------- */
+  function setMode(mode) {
+    if (ui.mode === mode) return;
+    if (mode === 'stopwatch') {
+      if (timer.running) pauseTimer();
+      ui.mode = 'stopwatch';
+    } else {
+      if (sw.running) pauseStopwatch();
+      ui.mode = 'timer';
+    }
+    disarmReset();
+    lastDigits = '';
+    lastDot = null;
+    renderDisplay();
+    setBlink(ui.mode === 'timer' && timer.done);
+    syncKeys();
+    renderLaps();
+  }
+
+  function toggleLock() {
+    locked = !locked;
+    syncKeys();
+    showToast(locked ? '잠금 켜짐 · 시간 설정과 RESET이 잠겨요' : '잠금 풀림', 1900);
+  }
+
+  function toggleSound() {
+    store.sound = !store.sound;
+    saveStore();
+    syncKeys();
+    if (store.sound) {
+      ensureAudio();
+      clickSound();
+      showToast('소리 켜짐', 1300);
+    } else {
+      showToast('소리 꺼짐', 1300);
+    }
+  }
+
+  /* ---------------- events ---------------- */
+  el.startBtn.addEventListener('click', function () {
+    if (ui.mode === 'timer') {
+      if (timer.running) pauseTimer();
+      else startTimer();
+    } else {
+      if (sw.running) pauseStopwatch();
+      else startStopwatch();
+    }
+  });
+
+  el.hourBtn.addEventListener('click', function () { adjust('h'); });
+  el.minBtn.addEventListener('click', function () {
+    if (ui.mode === 'timer') adjust('m');
+    else addLap();
+  });
+  el.secBtn.addEventListener('click', function () { adjust('s'); });
+
+  el.resetBtn.addEventListener('click', doReset);
+  el.soundBtn.addEventListener('click', toggleSound);
+  el.lockBtn.addEventListener('click', toggleLock);
+
+  for (var i = 0; i < el.modeTabs.length; i++) {
+    (function (tab) {
+      tab.addEventListener('click', function () {
+        setMode(tab.getAttribute('data-mode'));
+      });
+    })(el.modeTabs[i]);
+  }
+
+  for (var j = 0; j < el.presetChips.length; j++) {
+    (function (chip) {
+      chip.addEventListener('click', function () {
+        applyPreset(parseInt(chip.getAttribute('data-min'), 10));
+      });
+    })(el.presetChips[j]);
+  }
+
+  el.lapsHead.addEventListener('click', function () {
+    var collapsed = el.lapsCard.classList.toggle('collapsed');
+    el.lapsHead.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    rolloverCheck();
+    if (wakeWant.timer || wakeWant.sw) acquireWakeLock();
+    if (timer.running) {
+      timer.remaining = Math.max(0, timer.endAt - nowMs());
+      if (timer.remaining <= 0) {
+        finishTimer();
+      } else {
+        renderDisplay();
+        if (!timer.raf) timer.raf = window.requestAnimationFrame(timerTick);
+      }
+    }
+    if (sw.running) {
+      renderDisplay();
+      if (!sw.raf) sw.raf = window.requestAnimationFrame(swTick);
+    }
+  });
+
+  window.setInterval(function () {
+    if (timer.running) {
+      timer.remaining = Math.max(0, timer.endAt - nowMs());
+      if (timer.remaining <= 0) {
+        finishTimer();
+        return;
+      }
+      if (!timer.raf) {
+        renderDisplay();
+        timer.raf = window.requestAnimationFrame(timerTick);
+      }
+    }
+    if (sw.running) {
+      renderDisplay();
+      if (!sw.raf) sw.raf = window.requestAnimationFrame(swTick);
+    }
+  }, 1000);
+
+  /* ---------------- init ---------------- */
+  function init() {
+    loadStore();
+    bindKeys();
+    lastDigits = '';
+    renderDisplay();
+    renderToday(false);
+    renderLaps();
+    syncKeys();
+    setBlink(false);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
