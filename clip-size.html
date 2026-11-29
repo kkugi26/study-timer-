@@ -65,10 +65,10 @@
   .calib-line-wrap{
     position: relative; height: 30px;
     display:flex; align-items:center; justify-content:center;
-    margin-top: 2px;
+    margin: 2px -14px 0;
   }
   .calib-line{
-    position: relative; height: 2px; border-radius: 2px;
+    position: relative; height: 2px; border-radius: 2px; flex: 0 0 auto;
     background: linear-gradient(90deg, #7C86A8, #9AA3C0);
     width: calc(var(--ppmm) * 54px);
   }
@@ -342,7 +342,7 @@
     var vw = Math.min(window.innerWidth, root.clientWidth || window.innerWidth);
     if (!vw || vw < 240) { vw = 390; }
     // 카드 짧은 면(54mm), 눈금자(50mm), 중형+동전 나란히(49mm)가 화면 안에 들어오는 범위
-    maxP = Math.min(7.05, (vw - 22) / CARD_SHORT_MM, (vw - 64) / 49.5);
+    maxP = Math.min(7.05, (vw - 28) / CARD_SHORT_MM, (vw - 64) / 49.5);
     minP = Math.max(4.4, maxP * 0.76);
     if (maxP - minP < 0.6) { maxP = minP + 0.6; }
   }
