@@ -126,17 +126,6 @@
     font-size:10.5px; font-weight:700; color:#7C86A8; text-decoration:underline;
     text-underline-offset:2px;
   }
-  .longref{
-    display:flex; align-items:center; justify-content:center; gap:6px;
-    margin-top: 8px; padding-top: 8px; border-top: 1px dashed #E8EBF3;
-    font-size:10.5px; color:var(--muted);
-  }
-  .longref[hidden]{ display:none; }
-  .longref i{
-    display:block; height:2px; border-radius:2px; background:#B9C1D6;
-    width: calc(var(--ppmm) * 85.6px);
-  }
-
   /* ---------- ruler ---------- */
   .ruler{
     position: relative; height: 34px; margin: 2px auto 0;
@@ -238,11 +227,8 @@
       <button class="stepbtn" id="plus" type="button" aria-label="크게">+</button>
     </div>
     <div class="calib-foot">
-      <p class="hint">카드는 8.56cm라 폰보다 넓어서 짧은 면으로 맞춰요.</p>
+      <p class="hint">카드는 8.56cm라 폰 화면(약 6.5cm)보다 넓어서 짧은 면으로 맞춰요.</p>
       <button class="reset" id="reset" type="button">기본값</button>
-    </div>
-    <div class="longref" id="longRef" hidden>
-      <span>카드 긴 면</span><i></i><span>85.6mm</span>
     </div>
   </section>
 
@@ -326,7 +312,6 @@
   var root = document.documentElement;
   var DEFAULT_PPMM = 6.04;        // 460ppi @3x 아이폰(6.1인치급) 기준: 1mm ≈ 6.04 CSS px
   var CARD_SHORT_MM = 54;         // 신용카드 짧은 면 53.98mm
-  var CARD_LONG_MM = 85.6;        // 신용카드 긴 면
   var KEY = 'clip-size-ppmm-v1';
 
   var label = document.getElementById('ppmmLabel');
@@ -334,7 +319,6 @@
   var minus = document.getElementById('minus');
   var plus = document.getElementById('plus');
   var reset = document.getElementById('reset');
-  var longRef = document.getElementById('longRef');
 
   var minP = 5.3, maxP = 6.9, ppmm = DEFAULT_PPMM;
 
@@ -354,7 +338,6 @@
     label.textContent = '1mm = ' + ppmm.toFixed(2) + 'px';
     var span = maxP - minP;
     slider.value = String(Math.round((ppmm - minP) / span * 1000));
-    longRef.hidden = window.innerWidth < (CARD_LONG_MM * ppmm + 30);
     if (save) {
       try { localStorage.setItem(KEY, ppmm.toFixed(3)); } catch (e) {}
     }
