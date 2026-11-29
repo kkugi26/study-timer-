@@ -63,7 +63,7 @@
     white-space: nowrap;
   }
   .calib-line-wrap{
-    position: relative; height: 40px;
+    position: relative; height: 30px;
     display:flex; align-items:center; justify-content:center;
     margin-top: 2px;
   }
@@ -83,8 +83,8 @@
     background: rgba(255,255,255,.85);
   }
   .calib-caption{
-    position:absolute; left:0; right:0; top:2px; text-align:center;
-    font-size:10.5px; color:var(--muted); letter-spacing:-.1px; pointer-events:none;
+    margin:1px 0 4px; text-align:center;
+    font-size:10.5px; color:var(--muted); letter-spacing:-.1px;
   }
   .calib-controls{
     display:flex; align-items:center; gap:8px; margin-top: 2px;
@@ -230,8 +230,8 @@
       <div class="calib-line" id="calibLine">
         <span class="midmark"></span>
       </div>
-      <p class="calib-caption">카드의 짧은 면(5.4cm)을 위 막대 끝에서 끝까지</p>
     </div>
+    <p class="calib-caption">카드의 짧은 면(5.4cm)을 위 막대에 끝에서 끝까지 맞춰 봐</p>
     <div class="calib-controls">
       <button class="stepbtn" id="minus" type="button" aria-label="작게">−</button>
       <input id="slider" type="range" min="0" max="1000" value="500" aria-label="크기 보정">
@@ -265,7 +265,7 @@
     <div class="clip-stage">
       <svg class="clipshape" viewBox="12 4 62 24" style="width:calc(var(--ppmm) * 19px)" aria-hidden="true">
         <path d="M70 8 H28 A4.5 4.5 0 0 0 28 17 H64 A4.5 4.5 0 0 1 64 26 H16"
-              fill="none" stroke="#79CFB8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              fill="none" stroke="#79CFB8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <div class="measure" style="width:calc(var(--ppmm) * 19px)">
         <div class="dimbar"></div>
@@ -285,7 +285,7 @@
       <div class="clip-col">
         <svg class="clipshape" viewBox="12 4 62 24" style="width:calc(var(--ppmm) * 25px)" aria-hidden="true">
           <path d="M70 8 H28 A4.5 4.5 0 0 0 28 17 H64 A4.5 4.5 0 0 1 64 26 H16"
-                fill="none" stroke="#A9A0EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                fill="none" stroke="#A9A0EC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div class="measure" style="width:calc(var(--ppmm) * 25px)">
           <div class="dimbar"></div>
@@ -309,7 +309,7 @@
     <div class="clip-stage">
       <svg class="clipshape" viewBox="12 4 62 24" style="width:calc(var(--ppmm) * 32px)" aria-hidden="true">
         <path d="M70 8 H28 A4.5 4.5 0 0 0 28 17 H64 A4.5 4.5 0 0 1 64 26 H16"
-              fill="none" stroke="#FFAE94" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              fill="none" stroke="#FFAE94" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <div class="measure" style="width:calc(var(--ppmm) * 32px)">
         <div class="dimbar"></div>
